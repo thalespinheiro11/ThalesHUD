@@ -1,0 +1,808 @@
+# Troubleshooting — ThalesHUD
+
+🌐 Languages: [English](TROUBLESHOOTING.md) | [Português](TROUBLESHOOTING.pt-BR.md)
+
+This document covers common issues that may occur while installing, configuring or using **ThalesHUD v1.0.0**.
+
+Also see:
+
+- [Installation](INSTALLATION.md)
+- [Configuration](CONFIGURATION.md)
+- [Taskbar](TASKBAR.md)
+
+---
+
+# 1. ThalesHUD Does Not Appear in Rainmeter
+
+Confirm that the project folder is inside the Rainmeter skins directory.
+
+Expected structure:
+
+```text
+Rainmeter
+└── Skins
+    └── ThalesHUD
+        ├── @Resources
+        ├── Audio
+        ├── Celestial
+        ├── Clock
+        ├── Goals
+        ├── Mission
+        ├── Orbit
+        ├── System
+        └── Weather
+```
+
+Then:
+
+1. open Rainmeter;
+2. click **Refresh all**;
+3. look for `ThalesHUD`.
+
+If it still does not appear, restart Rainmeter.
+
+---
+
+# 2. Text Looks Different
+
+ThalesHUD uses:
+
+```text
+Rajdhani
+```
+
+Confirm that the font is installed in Windows.
+
+After installing it:
+
+1. close Rainmeter;
+2. open Rainmeter again;
+3. refresh the skins.
+
+A fallback font can change dimensions, spacing and alignment.
+
+---
+
+# 3. Settings.inc Does Not Exist
+
+This is expected on a new installation.
+
+The file:
+
+```text
+@Resources\Settings.inc
+```
+
+is intentionally not tracked by Git.
+
+Copy:
+
+```text
+@Resources\Settings.example.inc
+```
+
+and rename the copy to:
+
+```text
+Settings.inc
+```
+
+Then configure the values for your computer.
+
+---
+
+# 4. Weather Does Not Show My Location
+
+Open:
+
+```text
+@Resources\Settings.inc
+```
+
+Confirm:
+
+```ini
+LocationName=
+LocationRegion=
+Latitude=
+Longitude=
+```
+
+Example:
+
+```ini
+LocationName=CURITIBA
+LocationRegion=PR
+
+Latitude=-25.4284
+Longitude=-49.2733
+```
+
+Then refresh:
+
+```text
+Weather\Weather.ini
+```
+
+---
+
+# 5. Weather Does Not Show Temperature
+
+Check whether:
+
+- latitude is correct;
+- longitude is correct;
+- an internet connection is available;
+- `Settings.inc` exists.
+
+The Weather module uses Open-Meteo and does not require an API key.
+
+If the service is temporarily unavailable, try refreshing the skin again later.
+
+---
+
+# 6. System Displays Zero Values
+
+The System module depends on values provided by HWiNFO.
+
+Confirm that:
+
+1. HWiNFO is installed;
+2. the required sensors are available;
+3. their values are being published;
+4. the indexes in `Settings.inc` are correct.
+
+Example:
+
+```ini
+HWiNFORAMIndex=0
+HWiNFOCPUUsageIndex=1
+HWiNFOCPUTempIndex=2
+HWiNFOGPUTempIndex=3
+HWiNFOGPUUsageIndex=4
+```
+
+These indexes may vary between computers.
+
+---
+
+# 7. CPU or GPU Values Are Incorrect
+
+This usually means an index points to the wrong sensor.
+
+Check which values are being published as:
+
+```text
+ValueRaw0
+ValueRaw1
+ValueRaw2
+...
+```
+
+Then associate each sensor with the corresponding index in:
+
+```text
+Settings.inc
+```
+
+Do not blindly copy sensor indexes from another computer.
+
+---
+
+# 8. Temperature Appears Instead of CPU/GPU Usage
+
+This also indicates an incorrect sensor index.
+
+For example, if:
+
+```text
+ValueRaw1
+```
+
+contains a temperature but your configuration says:
+
+```ini
+HWiNFOCPUUsageIndex=1
+```
+
+the HUD will display the wrong value.
+
+Correct the association in `Settings.inc`.
+
+---
+
+# 9. Spotify Information Does Not Appear
+
+The Audio module depends on WebNowPlaying.
+
+Confirm that:
+
+1. WebNowPlaying is installed;
+2. the media integration is working;
+3. media is currently playing;
+4. `Audio.ini` is loaded.
+
+Then refresh:
+
+```text
+Audio\Audio.ini
+```
+
+---
+
+# 10. Another Media Source Appears Instead of Spotify
+
+WebNowPlaying may detect another active media source.
+
+Examples include:
+
+- YouTube;
+- Twitch;
+- browser media;
+- another media player.
+
+Pause or close other media sources and test again.
+
+The current version also includes logic in:
+
+```text
+@Resources\Scripts\SpotifyPlayer.lua
+```
+
+to assist the module behavior.
+
+---
+
+# 11. Play/Pause Works but Track or Artist Does Not Appear
+
+This may indicate that media commands are reaching Windows while WebNowPlaying metadata is unavailable.
+
+Check the WebNowPlaying installation and integration.
+
+Then restart:
+
+```text
+Spotify
+Rainmeter
+```
+
+and test again.
+
+---
+
+# 12. Mission Displays #MISSIONNAME#
+
+If you see values such as:
+
+```text
+#MISSIONNAME#
+#Goal1#
+#Goal2#
+```
+
+Rainmeter could not correctly load the module variables.
+
+Confirm that this file exists:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+and contains:
+
+```ini
+[Variables]
+```
+
+followed by the required variables.
+
+Then refresh:
+
+```text
+Mission\Mission.ini
+```
+
+---
+
+# 13. Mission Lost Its Formatting After Editing
+
+Do not modify:
+
+```text
+Mission.ini
+```
+
+when you only want to change your tasks.
+
+Mission data is stored in:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+Use the integrated editor by clicking:
+
+```text
+MISSION // 01
+```
+
+or edit only the data file.
+
+---
+
+# 14. Clicking MISSION // 01 Briefly Opens a Terminal Window
+
+The editor uses PowerShell to open the Mission data file.
+
+A terminal window may briefly appear while the script runs.
+
+The expected behavior is for Notepad to open afterward.
+
+If it does not, confirm that this file exists:
+
+```text
+@Resources\Scripts\EditMission.ps1
+```
+
+---
+
+# 15. I Edited Mission but Nothing Changed
+
+After editing:
+
+1. save the file;
+2. close Notepad.
+
+The module should refresh its data.
+
+If it does not, manually refresh the skin through Rainmeter.
+
+---
+
+# 16. I Clicked the ACTIVE Mission and It Disappeared
+
+This is expected behavior.
+
+When the active mission is completed:
+
+```text
+Goal1 → MissionName
+Goal2 → Goal1
+Goal3 → Goal2
+Goal4 → Goal3
+Goal5 → Goal4
+empty → Goal5
+```
+
+The next queued task automatically becomes the active mission.
+
+---
+
+# 17. I Want to Complete a Mission Out of Order
+
+Click directly on the desired item inside the Mission module's queued goals.
+
+Only that item will be removed.
+
+The items below it move up automatically.
+
+The ACTIVE mission remains unchanged.
+
+---
+
+# 18. Mission Has No Active Task
+
+This can happen after the entire queue has been completed.
+
+Click:
+
+```text
+MISSION // 01
+```
+
+and add new tasks.
+
+---
+
+# 19. Goals Displays Incorrect Values
+
+Check:
+
+```text
+@Resources\Data\Goals.inc
+```
+
+The current version uses the categories:
+
+```text
+PERSONAL
+PROJECTS
+```
+
+Then refresh:
+
+```text
+Goals\Goals.ini
+```
+
+---
+
+# 20. I Clicked a Goal and It Disappeared
+
+This is expected.
+
+Clicking a goal marks it as completed.
+
+The remaining goals are automatically reorganized.
+
+---
+
+# 21. I Only Want to Edit Goals
+
+Click:
+
+```text
+GOALS // 01
+```
+
+The data file will open for editing.
+
+Save and close it after making your changes.
+
+---
+
+# 22. The Taskbar Returned to Normal
+
+Check whether:
+
+1. Windhawk is running;
+2. Windows 11 Taskbar Styler is enabled;
+3. the selected theme is `DockLike`;
+4. the Control Styles are still configured.
+
+See:
+
+[TASKBAR.md](TASKBAR.md)
+
+---
+
+# 23. DockLike Does Not Match the Screenshot
+
+Selecting only:
+
+```text
+DockLike
+```
+
+does not reproduce all ThalesHUD refinements.
+
+The reference configuration uses:
+
+```text
+Theme: DockLike
+Control Styles: 6
+```
+
+All six Control Styles are documented in:
+
+[TASKBAR.md](TASKBAR.md)
+
+---
+
+# 24. The Taskbar Looks Wrong After a Windows Update
+
+Windows 11 Taskbar Styler modifies internal Windows UI elements.
+
+Windows updates may change those elements.
+
+Try:
+
+1. updating Windhawk;
+2. updating Windows 11 Taskbar Styler;
+3. restarting Windows Explorer;
+4. checking the Control Styles.
+
+If necessary, temporarily disable the mod.
+
+---
+
+# 25. The Taskbar Became Unusable
+
+You do not need to reinstall Windows.
+
+Open Windhawk and disable:
+
+```text
+Windows 11 Taskbar Styler
+```
+
+The taskbar should return to its standard Windows behavior.
+
+Correct the configuration before enabling the mod again.
+
+---
+
+# 26. The Dock Is Not Centered
+
+Confirm that the selected theme is:
+
+```text
+DockLike
+```
+
+Then check the structural styles.
+
+The first target should be:
+
+```text
+ScrollViewer > ScrollContentPresenter > Border > Grid
+```
+
+with:
+
+```text
+ColumnDefinitions:=<ColumnDefinitionCollection><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></ColumnDefinitionCollection>
+```
+
+You should also have:
+
+```text
+Taskbar.TaskbarFrame
+```
+
+with:
+
+```text
+Grid.Column=1
+```
+
+and:
+
+```text
+SystemTray.SystemTrayFrame
+```
+
+with:
+
+```text
+Grid.Column=1
+```
+
+---
+
+# 27. The Containers Do Not Look Like They Are Floating
+
+Confirm:
+
+```text
+Margin=0,1,0,4
+```
+
+The four-pixel bottom margin creates the visual gap between the containers and the edge of the display.
+
+---
+
+# 28. The Border Is Too Bright
+
+The reference configuration uses:
+
+```text
+BorderThickness=1
+BorderBrush=#40FFFFFF
+```
+
+Avoid fully opaque white if you want to reproduce the original appearance.
+
+---
+
+# 29. The Dock Background Is Too Dark
+
+The reference configuration uses:
+
+```text
+Background=#CC111111
+```
+
+This value includes transparency.
+
+---
+
+# 30. Application Running Indicators Are Too Large
+
+Check the target:
+
+```text
+Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator
+```
+
+and the styles:
+
+```text
+Height=2
+Width=6
+Width@ActiveRunningIndicator=10
+Fill=#BFFFFFFF
+Fill@ActiveRunningIndicator=#FFFFFFFF
+RadiusX=1
+RadiusY=1
+```
+
+---
+
+# 31. Clock or Language Indicator Is Still Visible
+
+These elements depend on additional Windows/taskbar settings and may vary between Windows versions.
+
+They do not affect ThalesHUD functionality.
+
+If they remain visible, the Rainmeter modules will continue to work normally.
+
+---
+
+# 32. The Wallpaper Is Cropped
+
+The original wallpaper uses:
+
+```text
+1920 × 1080
+16:9
+```
+
+Windows may crop it on another resolution or aspect ratio.
+
+Try another Windows background fit option or use a wallpaper designed for your monitor resolution.
+
+---
+
+# 33. Modules Are in Different Positions
+
+Rainmeter skin positions can depend on:
+
+- resolution;
+- Windows display scaling;
+- monitor;
+- number of monitors;
+- monitor arrangement.
+
+The reference layout was created at:
+
+```text
+1920 × 1080
+```
+
+Reposition the modules as necessary.
+
+---
+
+# 34. I Reinstalled Windows
+
+ThalesHUD was structured specifically to make this scenario easier.
+
+Follow:
+
+[INSTALLATION.md](INSTALLATION.md)
+
+Recommended recovery order:
+
+```text
+Windows
+↓
+Dependencies
+↓
+ThalesHUD
+↓
+Settings.inc
+↓
+HWiNFO
+↓
+WebNowPlaying
+↓
+Rainmeter
+↓
+Windhawk
+↓
+Wallpaper
+↓
+Layout
+```
+
+---
+
+# 35. Settings.inc Is Missing After Cloning from GitHub
+
+This is expected.
+
+`Settings.inc` is intentionally excluded from Git.
+
+Create it again from:
+
+```text
+Settings.example.inc
+```
+
+This prevents machine-specific configuration from being distributed with the project.
+
+---
+
+# 36. I Changed Something and Want to Undo It
+
+If the project is under Git version control, first run:
+
+```powershell
+git status
+```
+
+Before discarding any changes, check exactly which files were modified.
+
+Avoid deleting or overwriting files before understanding what will be lost.
+
+---
+
+# 37. It Still Does Not Work
+
+Before opening an issue, gather:
+
+```text
+Windows version
+Rainmeter version
+HWiNFO version
+Windhawk version
+Windows 11 Taskbar Styler version
+Affected module
+Description of the issue
+Screenshot
+```
+
+Also mention whether the issue happens:
+
+```text
+always
+after startup
+after a Windows update
+after a Rainmeter update
+after changing a setting
+```
+
+This makes troubleshooting much easier.
+
+---
+
+# 38. Security
+
+Never publish the following in an issue:
+
+- passwords;
+- tokens;
+- credentials;
+- private information;
+- files containing secrets.
+
+Before sharing `Settings.inc`, inspect its contents.
+
+In most cases, sharing this file should not be necessary.
+
+---
+
+# 39. Related Documentation
+
+Installation:
+
+[INSTALLATION.md](INSTALLATION.md)
+
+Configuration:
+
+[CONFIGURATION.md](CONFIGURATION.md)
+
+Taskbar:
+
+[TASKBAR.md](TASKBAR.md)
+
+Main page:
+
+[README](../README.md)
+
+---
+
+## ThalesHUD v1.0.0
+
+If it broke, you probably do not need to reinstall Windows. :)

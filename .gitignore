@@ -1,0 +1,19 @@
+# Local user configuration
+@Resources/Settings.inc
+
+# Temporary / generated files
+@Resources/Data/*.reload
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Build / temp
+bin/
+obj/
+*.user
+*.suo
