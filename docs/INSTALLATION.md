@@ -97,10 +97,8 @@ You can obtain the project in two ways.
 Clone the repository:
 
 ```powershell
-git clone <REPOSITORY-URL>
+git clone https://github.com/thalespinheiro11/ThalesHUD.git
 ```
-
-> The final repository URL will be added after publication.
 
 ## Option B — GitHub ZIP
 

@@ -97,10 +97,8 @@ O projeto pode ser obtido de duas maneiras.
 Clone o repositório:
 
 ```powershell
-git clone <URL-DO-REPOSITORIO>
+git clone https://github.com/thalespinheiro11/ThalesHUD.git
 ```
-
-> O endereço definitivo será incluído após a publicação do repositório.
 
 ## Opção B — Download pelo GitHub
 
