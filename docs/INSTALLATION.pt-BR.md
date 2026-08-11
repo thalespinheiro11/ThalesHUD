@@ -2,9 +2,9 @@
 
 🌐 Idiomas: [English](INSTALLATION.md) | [Português](INSTALLATION.pt-BR.md)
 
-Este guia explica como instalar o **ThalesHUD** em uma instalação do Windows 11.
+Este guia explica como instalar o **ThalesHUD** no Windows 11.
 
-O objetivo é permitir que o desktop seja reconstruído mesmo depois de uma formatação completa, sem depender de caminhos, configurações ou arquivos específicos do computador original.
+O objetivo é permitir que o desktop seja completamente reproduzido mesmo após uma instalação limpa do Windows, sem depender de caminhos, arquivos ou configurações específicas do desenvolvedor.
 
 > O ThalesHUD foi desenvolvido e testado no Windows 11.
 
@@ -12,21 +12,21 @@ O objetivo é permitir que o desktop seja reconstruído mesmo depois de uma form
 
 ## 1. Resultado esperado
 
-Ao concluir a instalação, o desktop terá:
+Após a instalação, seu desktop poderá incluir:
 
-- relógio e data pelo Rainmeter;
+- relógio e data através do Rainmeter;
 - monitoramento de CPU, GPU e RAM;
 - informações meteorológicas;
 - informações astronômicas;
 - visualização orbital;
-- controles e informações do Spotify;
-- sistema interativo de missões;
-- sistema interativo de objetivos;
-- barra de tarefas personalizada;
-- dock centralizado;
-- wallpaper preparado para o layout do HUD.
+- informações e controles do Spotify;
+- fila interativa de Mission;
+- módulo interativo de Goals;
+- barra de tarefas personalizada do Windows 11;
+- dock flutuante centralizado;
+- wallpaper desenvolvido para o layout do HUD.
 
-O resultado de referência pode ser visto abaixo:
+Desktop de referência:
 
 ![ThalesHUD Desktop](../assets/screenshots/thaleshud-desktop-v1.png)
 
@@ -34,7 +34,7 @@ O resultado de referência pode ser visto abaixo:
 
 # 2. Dependências
 
-Antes de instalar o ThalesHUD, prepare as seguintes dependências:
+Antes de instalar o ThalesHUD, prepare:
 
 - Rainmeter;
 - fonte Rajdhani;
@@ -48,49 +48,49 @@ O Windows PowerShell também é utilizado pelos módulos Mission e Goals, mas j�
 
 # 3. Instalar o Rainmeter
 
-Instale o Rainmeter utilizando sua versão estável mais recente.
+Instale a versão estável mais recente do Rainmeter.
 
-Após a instalação, abra o Rainmeter pelo menos uma vez para que a pasta de skins seja criada.
+Abra o Rainmeter pelo menos uma vez para que o Windows crie os diretórios das skins.
 
-Normalmente, ela estará dentro da pasta Documentos:
+O diretório das skins normalmente fica dentro de Documentos:
 
 ```text
 Rainmeter\Skins
 ```
 
-Não é necessário assumir um caminho absoluto como:
+Não assuma um caminho absoluto como:
 
 ```text
 C:\Users\usuario\Documents\Rainmeter\Skins
 ```
 
-pois o Windows pode utilizar:
+porque o Windows pode utilizar:
 
 - outro nome de usuário;
 - OneDrive;
 - `Documents`;
-- `Documentos`;
-- outro redirecionamento da pasta pessoal.
+- uma pasta Documentos localizada em outro idioma;
+- outro diretório pessoal redirecionado.
 
 ---
 
-# 4. Instalar a fonte Rajdhani
+# 4. Instalar a Rajdhani
 
-O ThalesHUD utiliza a fonte:
+O ThalesHUD utiliza:
 
 ```text
 Rajdhani
 ```
 
-Instale a família Rajdhani no Windows antes de carregar as skins.
+Instale a família de fontes Rajdhani antes de carregar as skins.
 
-Depois da instalação, reiniciar o Rainmeter é recomendado caso ele já estivesse aberto.
+Se o Rainmeter já estiver aberto, é recomendado reiniciá-lo após instalar a fonte.
 
 ---
 
 # 5. Baixar o ThalesHUD
 
-O projeto pode ser obtido de duas maneiras.
+Você pode obter o projeto de duas maneiras.
 
 ## Opção A — Git
 
@@ -100,7 +100,7 @@ Clone o repositório:
 git clone https://github.com/thalespinheiro11/ThalesHUD.git
 ```
 
-## Opção B — Download pelo GitHub
+## Opção B — ZIP do GitHub
 
 No GitHub:
 
@@ -119,9 +119,9 @@ Copie a pasta:
 ThalesHUD
 ```
 
-para a pasta de skins do Rainmeter.
+para o diretório de skins do Rainmeter.
 
-A estrutura final deverá ser semelhante a:
+A estrutura final deve ficar semelhante a:
 
 ```text
 Rainmeter
@@ -154,11 +154,11 @@ O arquivo:
 @Resources\Settings.inc
 ```
 
-não é distribuído pelo Git.
+não é incluído no Git.
 
-Isso é intencional.
+Isso é proposital.
 
-Ele contém configurações específicas do computador do usuário.
+Ele contém configurações específicas de cada computador.
 
 O projeto fornece:
 
@@ -166,13 +166,13 @@ O projeto fornece:
 @Resources\Settings.example.inc
 ```
 
-Faça uma cópia desse arquivo e renomeie a cópia para:
+Copie esse arquivo e renomeie a cópia para:
 
 ```text
 Settings.inc
 ```
 
-A pasta ficará assim:
+A estrutura ficará:
 
 ```text
 @Resources
@@ -182,11 +182,11 @@ A pasta ficará assim:
 └── Settings.inc
 ```
 
-Nunca é necessário alterar o `Settings.example.inc` para configurar sua instalação.
+Não é necessário modificar `Settings.example.inc`.
 
 ---
 
-# 8. Configurar localização
+# 8. Configurar a localização
 
 Abra:
 
@@ -220,11 +220,11 @@ Longitude=-49.2733
 TemperatureUnit=celsius
 ```
 
-As coordenadas são utilizadas pelos módulos que dependem de localização.
+As coordenadas são utilizadas pelos módulos que precisam de informações geográficas.
 
 ---
 
-# 9. Configurar clima
+# 9. Configurar o Weather
 
 O módulo Weather utiliza o **Open-Meteo**.
 
@@ -242,7 +242,7 @@ carregue:
 ThalesHUD\Weather\Weather.ini
 ```
 
-Se a localização ou temperatura não aparecer corretamente, consulte:
+Se a localização ou temperatura estiver incorreta, consulte:
 
 ```text
 TROUBLESHOOTING.pt-BR.md
@@ -252,13 +252,13 @@ TROUBLESHOOTING.pt-BR.md
 
 # 10. Configurar o HWiNFO
 
-O módulo System utiliza informações disponibilizadas pelo HWiNFO.
+O módulo System utiliza dados fornecidos pelo HWiNFO.
 
 Instale e abra o HWiNFO.
 
-O ThalesHUD espera encontrar valores dos sensores através do Registro do Windows.
+O ThalesHUD espera que os valores dos sensores estejam disponíveis através do Registro do Windows.
 
-Os índices utilizados são configurados em:
+Os índices são configurados em:
 
 ```text
 @Resources\Settings.inc
@@ -278,10 +278,10 @@ Esses valores são apenas exemplos.
 
 Os índices podem variar entre computadores.
 
-Configure os sensores necessários para:
+Configure valores equivalentes a:
 
-- RAM;
-- uso da CPU;
+- uso de RAM;
+- uso de CPU;
 - temperatura da CPU;
 - temperatura da GPU;
 - uso da GPU.
@@ -292,17 +292,93 @@ Depois carregue:
 ThalesHUD\System\System.ini
 ```
 
-Confirme que os valores estão sendo atualizados.
+Confirme que os valores estão sendo atualizados corretamente.
 
-A configuração detalhada dos sensores será explicada em:
+A configuração detalhada dos sensores está documentada em:
 
 ```text
 CONFIGURATION.pt-BR.md
 ```
 
+### Inicialização automática do HWiNFO
+
+Para que as métricas de CPU, GPU e RAM estejam disponíveis automaticamente após entrar no Windows, configure o HWiNFO para iniciar junto com a sessão.
+
+Em **Configurações → Geral / Interface do usuário**, habilite:
+
+- **Mostrar Sensores na inicialização**
+- **Inicialização automática**
+- **Minimizar Sensores na inicialização**
+
+Ao habilitar **Inicialização automática**, o HWiNFO cria uma Tarefa Agendada do Windows chamada:
+
+```text
+HWiNFO
+```
+
+Na configuração testada com o ThalesHUD, essa tarefa utiliza um gatilho de logon com atraso de 5 segundos:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+Isso permite que o HWiNFO seja iniciado automaticamente após o login, disponibilize os dados necessários para o módulo System e permaneça minimizado durante o uso normal do Windows.
+
+> O HWiNFO pode não aparecer em **Gerenciador de Tarefas → Aplicativos de inicialização**, pois sua inicialização automática é realizada através do Agendador de Tarefas do Windows.
+
+### Verificando a tarefa agendada
+
+Caso queira confirmar se o HWiNFO registrou corretamente sua inicialização automática, abra o PowerShell e execute:
+
+```powershell
+Get-ScheduledTask |
+    Where-Object {
+        $_.TaskName -match "HWiNFO" -or
+        $_.TaskPath -match "HWiNFO"
+    } |
+    Select-Object TaskName, TaskPath, State
+```
+
+Uma configuração válida pode retornar:
+
+```text
+TaskName TaskPath State
+-------- -------- -----
+HWiNFO   \        Ready
+```
+
+Para verificar o gatilho:
+
+```powershell
+Get-ScheduledTask -TaskName "HWiNFO" |
+    Select-Object -ExpandProperty Triggers |
+    Select-Object `
+        @{Name="Type";Expression={$_.CimClass.CimClassName}},
+        Enabled,
+        Delay,
+        UserId
+```
+
+Na configuração testada com o ThalesHUD, o resultado esperado inclui:
+
+```text
+Type                  Enabled Delay
+----                  ------- -----
+MSFT_TaskLogonTrigger True    PT5S
+```
+
+O valor:
+
+```text
+PT5S
+```
+
+representa um atraso de cinco segundos.
+
 ---
 
-# 11. Configurar WebNowPlaying
+# 11. Configurar o WebNowPlaying
 
 O módulo Audio utiliza:
 
@@ -310,34 +386,35 @@ O módulo Audio utiliza:
 WebNowPlaying
 ```
 
-para obter informações de mídia.
+para receber informações de mídia.
 
-Instale o WebNowPlaying de acordo com as instruções do projeto.
+Instale o WebNowPlaying conforme as instruções do projeto.
 
-Dependendo da forma como o Spotify estiver sendo utilizado, também pode ser necessária a integração correspondente com o navegador ou player.
+Dependendo da forma como o Spotify é utilizado, também pode ser necessária a integração correspondente com navegador/player.
 
-Depois da configuração, carregue:
+Depois carregue:
 
 ```text
 ThalesHUD\Audio\Audio.ini
 ```
 
-O módulo deverá apresentar informações como:
+O módulo deverá exibir:
 
 - música;
 - artista;
 - progresso;
-- tempo;
+- tempo decorrido;
+- duração total;
 - estado da reprodução;
 - volume.
 
-Também deverão funcionar:
+Os controles também devem funcionar:
 
-- faixa anterior;
-- play / pause;
-- próxima faixa.
+- anterior;
+- reproduzir / pausar;
+- próxima.
 
-Caso outra mídia do navegador seja exibida no lugar do Spotify, consulte:
+Se uma mídia do navegador aparecer no lugar do Spotify, consulte:
 
 ```text
 TROUBLESHOOTING.pt-BR.md
@@ -345,7 +422,7 @@ TROUBLESHOOTING.pt-BR.md
 
 ---
 
-# 12. Configurar dispositivo de áudio
+# 12. Configurar o dispositivo de áudio
 
 Abra:
 
@@ -359,17 +436,15 @@ Localize:
 AudioDeviceName=YOUR AUDIO DEVICE
 ```
 
-Substitua pelo nome do dispositivo utilizado no Windows.
+Substitua pelo nome do dispositivo exibido pelo Windows.
 
 Exemplo:
 
 ```ini
-AudioDeviceName=MY HEADPHONES
+AudioDeviceName=MEU HEADSET
 ```
 
-Utilize o nome reconhecido pelo Windows.
-
-Não coloque nomes específicos de dispositivos diretamente nos arquivos `.ini` dos módulos.
+Não coloque nomes pessoais de dispositivos diretamente nos arquivos `.ini` dos módulos.
 
 ---
 
@@ -381,53 +456,53 @@ Carregue:
 ThalesHUD\Mission\Mission.ini
 ```
 
-O arquivo de dados está em:
+Os dados do Mission ficam armazenados em:
 
 ```text
 @Resources\Data\Mission.inc
 ```
 
-A estrutura é:
+Estrutura:
 
 ```ini
 [Variables]
 
-MissionName=SETUP THALESHUD
+MissionName=CONFIGURAR THALESHUD
 
-Goal1=CUSTOMIZE SYSTEM
-Goal2=CONFIGURE WEATHER
-Goal3=CONFIGURE SPOTIFY
-Goal4=CHOOSE WALLPAPER
+Goal1=PERSONALIZAR SYSTEM
+Goal2=CONFIGURAR WEATHER
+Goal3=CONFIGURAR SPOTIFY
+Goal4=ESCOLHER WALLPAPER
 Goal5=
 ```
 
 ## Interações
 
-Clique na missão `ACTIVE` para concluí-la.
+Clique na missão ativa para concluí-la.
 
-Quando isso acontece:
+Quando ela for concluída:
 
 ```text
 Goal1
 ```
 
-é promovida automaticamente para:
+é automaticamente promovido para:
 
 ```text
 MissionName
 ```
 
-As demais tarefas avançam uma posição e o último espaço fica vazio.
+Os demais itens sobem e o último espaço fica vazio.
 
-Também é possível clicar diretamente em qualquer item de `GOALS` para concluí-lo individualmente.
+Você também pode clicar individualmente em qualquer item da fila para concluir apenas aquela tarefa.
 
-Para editar as informações manualmente, clique em:
+Para editar manualmente a fila, clique em:
 
 ```text
 MISSION // 01
 ```
 
-O arquivo será aberto no Bloco de Notas.
+O arquivo de dados será aberto no Bloco de Notas.
 
 Salve e feche o editor para aplicar as alterações.
 
@@ -441,7 +516,7 @@ Carregue:
 ThalesHUD\Goals\Goals.ini
 ```
 
-Os dados estão armazenados em:
+Os dados ficam armazenados em:
 
 ```text
 @Resources\Data\Goals.inc
@@ -454,11 +529,9 @@ PERSONAL
 PROJECTS
 ```
 
-Clique em um objetivo para marcá-lo como concluído e removê-lo.
+Clique em um item para marcá-lo como concluído e removê-lo.
 
-Os itens restantes serão reorganizados automaticamente.
-
-Para editar os objetivos, clique em:
+Para editar a lista, clique em:
 
 ```text
 GOALS // 01
@@ -470,7 +543,7 @@ Edite o arquivo no Bloco de Notas, salve e feche.
 
 # 15. Carregar os módulos
 
-No Rainmeter, carregue:
+Carregue as seguintes skins do Rainmeter:
 
 ```text
 ThalesHUD\Clock\Clock.ini
@@ -483,34 +556,34 @@ ThalesHUD\Mission\Mission.ini
 ThalesHUD\Goals\Goals.ini
 ```
 
-Posicione os módulos conforme desejar.
+Posicione os módulos como desejar.
 
-A composição original utiliza os módulos de informação do sistema no lado esquerdo e os módulos pessoais/interativos no lado direito.
+O layout original posiciona informações de sistema/mundo no lado esquerdo e módulos pessoais/interativos no lado direito.
 
-O centro permanece livre para preservar o wallpaper e a área de trabalho.
+O centro permanece livre para o wallpaper e para a área de trabalho.
 
 ---
 
 # 16. Instalar o wallpaper
 
-O wallpaper oficial da primeira versão está incluído em:
+O wallpaper oficial da v1 está incluído em:
 
 ```text
 assets\wallpapers\thaleshud-cosmic-01.png
 ```
 
-A imagem foi criada em:
+Resolução:
 
 ```text
 1920 × 1080
 16:9
 ```
 
-Ela possui áreas de menor contraste nas laterais para melhorar a leitura dos módulos.
+Ele foi desenvolvido com áreas laterais menos detalhadas para melhorar a legibilidade do HUD.
 
-Você não é obrigado a utilizar esse wallpaper.
+O uso desse wallpaper é opcional.
 
-Ao escolher outro, wallpapers com menos detalhes nas extremidades geralmente funcionam melhor com o layout original do ThalesHUD.
+Ao escolher outro, wallpapers com menos detalhes nas laterais geralmente funcionam melhor com o layout original.
 
 ---
 
@@ -518,25 +591,25 @@ Ao escolher outro, wallpapers com menos detalhes nas extremidades geralmente fun
 
 Instale o Windhawk.
 
-O Windhawk é utilizado apenas para a personalização da barra de tarefas.
+O Windhawk é necessário apenas para a personalização da barra de tarefas.
 
-O Rainmeter e os módulos do ThalesHUD continuam funcionando sem ele.
+O Rainmeter e os módulos do ThalesHUD continuarão funcionando sem ele.
 
-No Windhawk, instale o mod:
+No Windhawk, instale:
 
 ```text
 Windows 11 Taskbar Styler
 ```
 
-A configuração utilizada pela versão original do ThalesHUD é baseada no estilo DockLike.
+A barra de tarefas original do ThalesHUD utiliza como base o tema DockLike.
 
 ---
 
 # 18. Configurar a barra de tarefas
 
-A configuração da barra de tarefas possui várias alterações específicas e, por isso, foi separada deste guia.
+A configuração da barra possui vários ajustes específicos e está documentada separadamente.
 
-Siga:
+Consulte:
 
 ```text
 TASKBAR.pt-BR.md
@@ -549,10 +622,9 @@ Esse documento explica como reproduzir:
 - container da bandeja do sistema;
 - Wi-Fi;
 - volume;
-- remoção do relógio;
-- remoção da data;
-- remoção do indicador de idioma;
-- indicadores compactos dos aplicativos;
+- relógio/data ocultos;
+- indicador de idioma oculto;
+- indicadores compactos de aplicativos em execução;
 - espaçamento;
 - bordas;
 - transparência;
@@ -562,59 +634,58 @@ Esse documento explica como reproduzir:
 
 # 19. Organização recomendada da barra
 
-Evite manter muitos aplicativos fixados.
+Evite fixar aplicativos demais.
 
-A proposta original utiliza apenas os aplicativos acessados com frequência.
+O layout original mantém no dock apenas os aplicativos utilizados com frequência.
 
-Aplicativos administrativos ou utilizados ocasionalmente não precisam permanecer no dock.
+Ferramentas administrativas ou ocasionais não precisam ocupar espaço permanente.
 
-Isso ajuda a preservar o layout compacto.
+Os ícones dos aplicativos podem permanecer com suas cores originais.
 
-Os ícones dos aplicativos podem permanecer em suas cores originais.
+O ThalesHUD v1 não exige um pacote personalizado de ícones.
 
-A versão 1.0 não exige icon packs personalizados.
-
-Essa decisão evita manutenção manual sempre que um novo aplicativo for adicionado.
+Isso evita manutenção manual sempre que um novo aplicativo for adicionado.
 
 ---
 
 # 20. Aplicar o layout
 
-Depois de carregar todos os módulos:
+Depois de carregar os módulos:
 
 1. aplique o wallpaper;
 2. posicione os módulos de sistema no lado esquerdo;
 3. posicione Audio, Mission e Goals no lado direito;
-4. deixe o centro da tela livre;
-5. configure a taskbar;
-6. ajuste os espaçamentos para sua resolução.
+4. mantenha o centro relativamente livre;
+5. configure a barra de tarefas;
+6. ajuste o espaçamento para sua resolução.
 
-O layout de referência é:
+Layout de referência:
 
 ![ThalesHUD Desktop](../assets/screenshots/thaleshud-desktop-v1.png)
 
 ---
 
-# 21. Reiniciar o computador
+# 21. Reiniciar o Windows
 
-Depois de concluir toda a configuração, reinicie o Windows.
+Depois de concluir a configuração, reinicie o Windows.
 
-Confirme após o login:
+Após entrar na sessão, confirme:
 
 - Rainmeter iniciou;
 - os módulos foram carregados;
-- HWiNFO está fornecendo dados;
-- Weather está funcionando;
-- Spotify aparece corretamente;
+- HWiNFO iniciou automaticamente;
+- HWiNFO está fornecendo os dados;
+- Weather funciona;
+- informações do Spotify aparecem;
 - Mission funciona;
 - Goals funciona;
-- Windhawk aplicou a taskbar.
+- Windhawk aplicou a barra de tarefas.
+
+Se as métricas do HWiNFO não aparecerem, mas começarem a funcionar após abrir o HWiNFO manualmente, revise a seção **Inicialização automática do HWiNFO** acima.
 
 ---
 
 # 22. Checklist final
-
-Use este checklist depois da instalação:
 
 ```text
 [ ] Rainmeter instalado
@@ -624,8 +695,11 @@ Use este checklist depois da instalação:
 [ ] Localização configurada
 [ ] Weather funcionando
 [ ] HWiNFO instalado
+[ ] Inicialização automática do HWiNFO habilitada
+[ ] Mostrar Sensores na inicialização habilitado
+[ ] Minimizar Sensores na inicialização habilitado
 [ ] Sensores configurados
-[ ] System funcionando
+[ ] System funcionando após entrar no Windows
 [ ] WebNowPlaying instalado
 [ ] Spotify funcionando
 [ ] Mission funcionando
@@ -634,17 +708,17 @@ Use este checklist depois da instalação:
 [ ] Windhawk instalado
 [ ] Taskbar Styler instalado
 [ ] Dock configurado
-[ ] Tray configurado
+[ ] Bandeja do sistema configurada
 [ ] Relógio do Windows oculto
-[ ] Idioma do teclado oculto
+[ ] Indicador de idioma oculto
 [ ] Layout final organizado
 ```
 
 ---
 
-# 23. Depois de formatar o Windows
+# 23. Depois de reinstalar o Windows
 
-Se você já utilizava o ThalesHUD antes da formatação, o processo de recuperação é:
+Se você já utilizava o ThalesHUD antes de formatar o computador, o processo de recuperação é:
 
 ```text
 Windows
@@ -657,6 +731,8 @@ Settings.inc
    ↓
 HWiNFO
    ↓
+Inicialização automática do HWiNFO
+   ↓
 WebNowPlaying
    ↓
 Rainmeter
@@ -668,38 +744,32 @@ Wallpaper
 Desktop restaurado
 ```
 
-Não é necessário reconstruir os módulos manualmente.
+Você não precisa reconstruir os módulos manualmente.
 
 O repositório contém o código necessário para reproduzir a interface.
 
 ---
 
-# 24. Próximos documentos
+# 24. Documentação relacionada
 
-Configuração detalhada:
+Configuração:
 
-```text
-CONFIGURATION.pt-BR.md
-```
+[CONFIGURATION.pt-BR.md](CONFIGURATION.pt-BR.md)
 
-Taskbar:
+Barra de tarefas:
 
-```text
-TASKBAR.pt-BR.md
-```
+[TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
 
-Problemas conhecidos:
+Solução de problemas:
 
-```text
-TROUBLESHOOTING.pt-BR.md
-```
+[TROUBLESHOOTING.pt-BR.md](TROUBLESHOOTING.pt-BR.md)
 
 Voltar para a página principal:
 
-[README em Português](../README.pt-BR.md)
+[README](../README.pt-BR.md)
 
 ---
 
 ## ThalesHUD v1.0.0
 
-Minimal. Functional. Reproducible.
+Minimalista. Funcional. Reproduzível.

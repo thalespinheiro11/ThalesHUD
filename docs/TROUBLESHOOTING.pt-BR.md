@@ -4,19 +4,19 @@
 
 Este documento reúne problemas comuns que podem ocorrer durante a instalação, configuração ou utilização do **ThalesHUD v1.0.0**.
 
-Antes de continuar, consulte também:
+Consulte também:
 
 - [Instalação](INSTALLATION.pt-BR.md)
 - [Configuração](CONFIGURATION.pt-BR.md)
-- [Taskbar](TASKBAR.pt-BR.md)
+- [Barra de tarefas](TASKBAR.pt-BR.md)
 
 ---
 
-# 1. O ThalesHUD não aparece no Rainmeter
+# 1. ThalesHUD não aparece no Rainmeter
 
-Confirme se a pasta está dentro da pasta de skins do Rainmeter.
+Confirme se a pasta do projeto está dentro do diretório de skins do Rainmeter.
 
-A estrutura esperada é:
+Estrutura esperada:
 
 ```text
 Rainmeter
@@ -43,29 +43,29 @@ Se ainda não aparecer, reinicie o Rainmeter.
 
 ---
 
-# 2. Os textos estão com aparência diferente
+# 2. O texto está diferente
 
-O ThalesHUD utiliza a fonte:
+O ThalesHUD utiliza:
 
 ```text
 Rajdhani
 ```
 
-Confirme se ela está instalada no Windows.
+Confirme que a fonte está instalada no Windows.
 
-Depois de instalar a fonte:
+Depois de instalá-la:
 
 1. feche o Rainmeter;
-2. abra novamente;
+2. abra o Rainmeter novamente;
 3. atualize as skins.
 
-Uma fonte substituta pode alterar tamanhos, espaçamentos e alinhamentos.
+Uma fonte alternativa pode alterar dimensões, espaçamento e alinhamento.
 
 ---
 
 # 3. Settings.inc não existe
 
-Isso é normal em uma instalação nova.
+Isso é esperado em uma nova instalação.
 
 O arquivo:
 
@@ -73,7 +73,7 @@ O arquivo:
 @Resources\Settings.inc
 ```
 
-não é versionado pelo Git.
+não é versionado pelo Git propositalmente.
 
 Copie:
 
@@ -87,11 +87,11 @@ e renomeie a cópia para:
 Settings.inc
 ```
 
-Depois configure os valores da sua máquina.
+Depois configure os valores para o seu computador.
 
 ---
 
-# 4. Weather não mostra minha cidade
+# 4. Weather não mostra minha localização
 
 Abra:
 
@@ -126,24 +126,24 @@ Weather\Weather.ini
 
 ---
 
-# 5. Weather não mostra temperatura
+# 5. Weather não mostra a temperatura
 
-Verifique primeiro se:
+Verifique se:
 
-- latitude está correta;
-- longitude está correta;
+- a latitude está correta;
+- a longitude está correta;
 - existe conexão com a internet;
 - `Settings.inc` existe.
 
-O módulo Weather utiliza Open-Meteo e não exige API key.
+O módulo Weather utiliza Open-Meteo e não precisa de uma chave de API.
 
 Se o serviço estiver temporariamente indisponível, tente atualizar a skin novamente mais tarde.
 
 ---
 
-# 6. System mostra valores zerados
+# 6. System mostra valores zerados ou vazios
 
-O módulo System depende dos valores disponibilizados pelo HWiNFO.
+O módulo System depende dos valores fornecidos pelo HWiNFO.
 
 Confirme se:
 
@@ -164,13 +164,119 @@ HWiNFOGPUUsageIndex=4
 
 Esses índices podem variar entre computadores.
 
+## Os valores funcionam depois de abrir o HWiNFO manualmente
+
+Se os valores do System funcionarem após abrir o HWiNFO manualmente, mas permanecerem vazios depois de reiniciar ou entrar no Windows, o problema provavelmente está na inicialização automática do HWiNFO.
+
+Em:
+
+```text
+HWiNFO → Configurações → Geral / Interface do usuário
+```
+
+habilite:
+
+- **Mostrar Sensores na inicialização**
+- **Inicialização automática**
+- **Minimizar Sensores na inicialização**
+
+Depois de habilitar **Inicialização automática**, o HWiNFO deverá criar uma Tarefa Agendada do Windows chamada:
+
+```text
+HWiNFO
+```
+
+Na configuração testada com o ThalesHUD, essa tarefa utiliza:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+Isso significa que o HWiNFO é iniciado automaticamente cinco segundos após o logon do Windows.
+
+### Por que o HWiNFO não aparece nos Aplicativos de inicialização?
+
+O HWiNFO pode não aparecer em:
+
+```text
+Gerenciador de Tarefas → Aplicativos de inicialização
+```
+
+Isso é esperado quando o HWiNFO utiliza o Agendador de Tarefas do Windows para realizar a inicialização automática.
+
+A ausência do HWiNFO na lista de aplicativos de inicialização não significa necessariamente que a inicialização automática esteja desabilitada.
+
+### Verificar a tarefa agendada
+
+Abra o PowerShell e execute:
+
+```powershell
+Get-ScheduledTask |
+    Where-Object {
+        $_.TaskName -match "HWiNFO" -or
+        $_.TaskPath -match "HWiNFO"
+    } |
+    Select-Object TaskName, TaskPath, State
+```
+
+Uma configuração funcional pode retornar:
+
+```text
+TaskName TaskPath State
+-------- -------- -----
+HWiNFO   \        Ready
+```
+
+`Ready` significa que a tarefa está habilitada e aguardando seu gatilho.
+
+Para verificar o gatilho:
+
+```powershell
+Get-ScheduledTask -TaskName "HWiNFO" |
+    Select-Object -ExpandProperty Triggers |
+    Select-Object `
+        @{Name="Type";Expression={$_.CimClass.CimClassName}},
+        Enabled,
+        Delay,
+        UserId
+```
+
+Na configuração testada com o ThalesHUD, o resultado esperado inclui:
+
+```text
+Type                  Enabled Delay
+----                  ------- -----
+MSFT_TaskLogonTrigger True    PT5S
+```
+
+`PT5S` representa um atraso de cinco segundos.
+
+### Testar a tarefa sem reiniciar o Windows
+
+Você pode iniciar manualmente a tarefa agendada com:
+
+```powershell
+Start-ScheduledTask -TaskName "HWiNFO"
+```
+
+Depois atualize:
+
+```text
+System\System.ini
+```
+
+Se os valores do System aparecerem, a integração com o HWiNFO está funcionando.
+
+O problema restante estará relacionado à inicialização automática.
+
 ---
 
-# 7. CPU e GPU mostram valores errados
+# 7. Valores da CPU ou GPU estão incorretos
 
-Isso normalmente significa que o índice aponta para outro sensor.
+Isso normalmente significa que um índice aponta para o sensor errado.
 
-Confirme quais valores estão sendo publicados como:
+Verifique quais valores estão sendo publicados como:
 
 ```text
 ValueRaw0
@@ -185,23 +291,21 @@ Depois associe cada sensor ao índice correspondente em:
 Settings.inc
 ```
 
-Não copie cegamente os índices de outro computador.
+Não copie cegamente os índices de sensores de outro computador.
 
 ---
 
 # 8. Temperatura aparece no lugar do uso da CPU/GPU
 
-Esse comportamento também indica índices incorretos.
+Isso também indica um índice incorreto.
 
-Exemplo:
-
-Se:
+Por exemplo, se:
 
 ```text
 ValueRaw1
 ```
 
-contiver temperatura, mas estiver configurado como:
+contiver uma temperatura, mas sua configuração disser:
 
 ```ini
 HWiNFOCPUUsageIndex=1
@@ -213,15 +317,15 @@ Corrija a associação em `Settings.inc`.
 
 ---
 
-# 9. Spotify não aparece
+# 9. Informações do Spotify não aparecem
 
 O módulo Audio depende do WebNowPlaying.
 
-Confirme:
+Confirme se:
 
 1. WebNowPlaying está instalado;
-2. sua integração de mídia está funcionando;
-3. existe uma música em reprodução;
+2. a integração de mídia está funcionando;
+3. existe alguma mídia sendo reproduzida;
 4. `Audio.ini` está carregado.
 
 Depois atualize:
@@ -234,32 +338,32 @@ Audio\Audio.ini
 
 # 10. Outra mídia aparece no lugar do Spotify
 
-WebNowPlaying pode detectar outra fonte de mídia ativa.
+O WebNowPlaying pode detectar outra fonte de mídia ativa.
 
 Exemplos:
 
 - YouTube;
 - Twitch;
-- navegador;
-- outro player.
+- mídia do navegador;
+- outro player de mídia.
 
-Feche ou pause outras fontes de mídia e teste novamente.
+Pause ou feche as outras fontes de mídia e teste novamente.
 
-A versão atual também possui lógica em:
+A versão atual também contém lógica em:
 
 ```text
 @Resources\Scripts\SpotifyPlayer.lua
 ```
 
-para auxiliar o comportamento do módulo.
+para auxiliar no comportamento do módulo.
 
 ---
 
 # 11. Play/Pause funciona, mas música ou artista não aparecem
 
-Isso pode indicar que os comandos de mídia estão chegando ao Windows, mas os dados do WebNowPlaying não estão disponíveis corretamente.
+Isso pode indicar que os comandos de mídia estão chegando ao Windows, mas os metadados do WebNowPlaying não estão disponíveis.
 
-Confirme a instalação e integração do WebNowPlaying.
+Verifique a instalação e integração do WebNowPlaying.
 
 Depois reinicie:
 
@@ -274,7 +378,7 @@ e teste novamente.
 
 # 12. Mission mostra #MISSIONNAME#
 
-Se aparecer algo como:
+Se aparecerem valores como:
 
 ```text
 #MISSIONNAME#
@@ -282,15 +386,15 @@ Se aparecer algo como:
 #Goal2#
 ```
 
-o Rainmeter não conseguiu obter corretamente as variáveis do módulo.
+o Rainmeter não conseguiu carregar corretamente as variáveis do módulo.
 
-Confirme se existe:
+Confirme se este arquivo existe:
 
 ```text
 @Resources\Data\Mission.inc
 ```
 
-e se o arquivo possui:
+e contém:
 
 ```ini
 [Variables]
@@ -308,15 +412,15 @@ Mission\Mission.ini
 
 # 13. Mission perdeu a formatação depois de editar
 
-Evite alterar a estrutura do:
+Não modifique:
 
 ```text
 Mission.ini
 ```
 
-para modificar suas tarefas.
+quando quiser apenas alterar suas tarefas.
 
-Os dados pessoais das missões ficam em:
+Os dados do Mission ficam armazenados em:
 
 ```text
 @Resources\Data\Mission.inc
@@ -332,15 +436,15 @@ ou edite apenas o arquivo de dados.
 
 ---
 
-# 14. Cliquei em MISSION // 01 e uma janela apareceu rapidamente
+# 14. Ao clicar em MISSION // 01 uma janela do terminal aparece rapidamente
 
-O editor utiliza PowerShell para abrir o arquivo de dados.
+O editor utiliza PowerShell para abrir o arquivo de dados do Mission.
 
-Uma janela do terminal pode aparecer rapidamente durante a execução.
+Uma janela do terminal pode aparecer brevemente enquanto o script é executado.
 
-O comportamento esperado é que o Bloco de Notas seja aberto para edição.
+O comportamento esperado é que o Bloco de Notas seja aberto em seguida.
 
-Se isso não acontecer, confirme se existe:
+Se isso não acontecer, confirme que este arquivo existe:
 
 ```text
 @Resources\Scripts\EditMission.ps1
@@ -348,7 +452,7 @@ Se isso não acontecer, confirme se existe:
 
 ---
 
-# 15. Editei Mission mas nada mudou
+# 15. Editei o Mission, mas nada mudou
 
 Depois de editar:
 
@@ -357,11 +461,7 @@ Depois de editar:
 
 O módulo deverá atualizar os dados.
 
-Caso não atualize, faça manualmente:
-
-```text
-Rainmeter → Atualizar skin
-```
+Se isso não acontecer, atualize manualmente a skin através do Rainmeter.
 
 ---
 
@@ -380,29 +480,25 @@ Goal5 → Goal4
 vazio → Goal5
 ```
 
-A próxima tarefa da fila se torna automaticamente a missão ativa.
+A próxima tarefa da fila automaticamente se torna a missão ativa.
 
 ---
 
-# 17. Quero concluir uma missão fora de ordem
+# 17. Quero concluir uma missão fora da ordem
 
-Clique diretamente no item desejado dentro de:
-
-```text
-GOALS
-```
+Clique diretamente no item desejado dentro da fila de Goals do módulo Mission.
 
 Somente aquele item será removido.
 
-Os itens abaixo serão reorganizados automaticamente.
+Os itens abaixo dele sobem automaticamente.
 
-A missão `ACTIVE` não será alterada.
+A missão ACTIVE permanece inalterada.
 
 ---
 
-# 18. Mission ficou sem tarefa ativa
+# 18. Mission não possui uma tarefa ativa
 
-Isso pode acontecer quando toda a fila foi concluída.
+Isso pode acontecer depois que toda a fila for concluída.
 
 Clique em:
 
@@ -416,13 +512,13 @@ e adicione novas tarefas.
 
 # 19. Goals mostra valores incorretos
 
-Confirme:
+Verifique:
 
 ```text
 @Resources\Data\Goals.inc
 ```
 
-As categorias da versão atual são:
+A versão atual utiliza as categorias:
 
 ```text
 PERSONAL
@@ -439,9 +535,9 @@ Goals\Goals.ini
 
 # 20. Cliquei em um Goal e ele desapareceu
 
-Esse é o comportamento esperado.
+Isso é esperado.
 
-Clicar em um objetivo significa marcá-lo como concluído.
+Clicar em um Goal marca o objetivo como concluído.
 
 Os objetivos restantes são reorganizados automaticamente.
 
@@ -449,23 +545,23 @@ Os objetivos restantes são reorganizados automaticamente.
 
 # 21. Quero apenas editar os Goals
 
-Clique no título:
+Clique em:
 
 ```text
 GOALS // 01
 ```
 
-O arquivo será aberto para edição.
+O arquivo de dados será aberto para edição.
 
-Salve e feche depois de realizar as alterações.
+Salve e feche depois de fazer suas alterações.
 
 ---
 
-# 22. Taskbar voltou ao normal
+# 22. A barra de tarefas voltou ao normal
 
-Confirme se:
+Verifique se:
 
-1. Windhawk está aberto;
+1. Windhawk está sendo executado;
 2. Windows 11 Taskbar Styler está habilitado;
 3. o tema selecionado é `DockLike`;
 4. os Control Styles continuam configurados.
@@ -476,7 +572,7 @@ Consulte:
 
 ---
 
-# 23. DockLike não fica igual ao screenshot
+# 23. DockLike não está igual ao print
 
 Selecionar apenas:
 
@@ -489,7 +585,7 @@ não reproduz todos os refinamentos do ThalesHUD.
 A configuração de referência utiliza:
 
 ```text
-Theme: DockLike
+Tema: DockLike
 Control Styles: 6
 ```
 
@@ -499,26 +595,26 @@ Os seis Control Styles estão documentados em:
 
 ---
 
-# 24. Taskbar ficou estranha depois de uma atualização do Windows
+# 24. Barra de tarefas ficou errada após atualização do Windows
 
 O Windows 11 Taskbar Styler modifica elementos internos da interface do Windows.
 
-Atualizações do sistema podem alterar esses elementos.
+Atualizações do Windows podem alterar esses elementos.
 
 Tente:
 
 1. atualizar o Windhawk;
 2. atualizar o Windows 11 Taskbar Styler;
-3. reiniciar o Explorer;
-4. conferir os Control Styles.
+3. reiniciar o Windows Explorer;
+4. verificar os Control Styles.
 
 Se necessário, desative temporariamente o mod.
 
 ---
 
-# 25. Taskbar ficou inutilizável
+# 25. Barra de tarefas ficou inutilizável
 
-Não é necessário reinstalar o Windows.
+Você não precisa reinstalar o Windows.
 
 Abra o Windhawk e desative:
 
@@ -526,23 +622,23 @@ Abra o Windhawk e desative:
 Windows 11 Taskbar Styler
 ```
 
-A taskbar deverá retornar ao comportamento padrão.
+A barra deverá voltar ao comportamento padrão do Windows.
 
-Depois corrija a configuração antes de reativar o mod.
+Corrija a configuração antes de habilitar o mod novamente.
 
 ---
 
 # 26. O dock não está centralizado
 
-Confirme o tema:
+Confirme que o tema selecionado é:
 
 ```text
 DockLike
 ```
 
-Depois confira os estilos estruturais.
+Depois verifique os estilos estruturais.
 
-O primeiro utiliza:
+O primeiro Target deve ser:
 
 ```text
 ScrollViewer > ScrollContentPresenter > Border > Grid
@@ -554,7 +650,7 @@ com:
 ColumnDefinitions:=<ColumnDefinitionCollection><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></ColumnDefinitionCollection>
 ```
 
-Também devem existir:
+Você também deve possuir:
 
 ```text
 Taskbar.TaskbarFrame
@@ -580,7 +676,7 @@ Grid.Column=1
 
 ---
 
-# 27. Os containers não estão flutuando
+# 27. Os containers não parecem flutuantes
 
 Confirme:
 
@@ -588,7 +684,7 @@ Confirme:
 Margin=0,1,0,4
 ```
 
-Os quatro pixels inferiores criam o espaço visual entre os containers e a borda da tela.
+A margem inferior de quatro pixels cria a separação visual entre os containers e a borda da tela.
 
 ---
 
@@ -601,11 +697,11 @@ BorderThickness=1
 BorderBrush=#40FFFFFF
 ```
 
-Não utilize branco totalmente opaco se quiser reproduzir a aparência original.
+Evite branco totalmente opaco se quiser reproduzir a aparência original.
 
 ---
 
-# 29. O fundo do dock está muito preto
+# 29. O fundo do dock está muito escuro
 
 A configuração de referência utiliza:
 
@@ -613,19 +709,19 @@ A configuração de referência utiliza:
 Background=#CC111111
 ```
 
-Esse valor possui transparência.
+Esse valor inclui transparência.
 
 ---
 
-# 30. Os indicadores dos aplicativos estão grandes
+# 30. Os indicadores dos aplicativos estão muito grandes
 
-Confira o target:
+Verifique o Target:
 
 ```text
 Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator
 ```
 
-e os styles:
+e os estilos:
 
 ```text
 Height=2
@@ -639,42 +735,42 @@ RadiusY=1
 
 ---
 
-# 31. Relógio ou idioma continuam aparecendo
+# 31. Relógio ou indicador de idioma continua aparecendo
 
-Esses elementos são configurações adicionais da taskbar/Windows e podem variar conforme a versão do sistema.
+Esses elementos dependem de configurações adicionais do Windows/barra de tarefas e podem variar entre versões do Windows.
 
-Eles não interferem no funcionamento dos módulos Rainmeter.
+Eles não afetam o funcionamento do ThalesHUD.
 
-Caso permaneçam visíveis, o ThalesHUD continuará funcionando normalmente.
+Se continuarem visíveis, os módulos do Rainmeter continuarão funcionando normalmente.
 
 ---
 
 # 32. O wallpaper está cortado
 
-O wallpaper original possui:
+O wallpaper original utiliza:
 
 ```text
 1920 × 1080
 16:9
 ```
 
-Em outra resolução ou proporção, o Windows pode recortar a imagem.
+O Windows pode recortá-lo em outra resolução ou proporção.
 
-Teste as opções de ajuste de plano de fundo do Windows ou utilize um wallpaper preparado para a resolução do seu monitor.
+Experimente outra opção de ajuste do plano de fundo do Windows ou utilize um wallpaper desenvolvido para a resolução do seu monitor.
 
 ---
 
 # 33. Os módulos estão em posições diferentes
 
-As posições das skins Rainmeter podem depender de:
+As posições das skins do Rainmeter podem depender de:
 
 - resolução;
-- escala do Windows;
+- escala de exibição do Windows;
 - monitor;
 - quantidade de monitores;
-- disposição dos monitores.
+- organização dos monitores.
 
-A referência original foi criada em:
+O layout de referência foi criado em:
 
 ```text
 1920 × 1080
@@ -684,15 +780,15 @@ Reposicione os módulos conforme necessário.
 
 ---
 
-# 34. Formatei o computador
+# 34. Reinstalei o Windows
 
-O ThalesHUD foi estruturado justamente para esse cenário.
+O ThalesHUD foi estruturado especificamente para facilitar esse cenário.
 
 Siga:
 
 [INSTALLATION.pt-BR.md](INSTALLATION.pt-BR.md)
 
-A ordem recomendada é:
+Ordem recomendada de recuperação:
 
 ```text
 Windows
@@ -704,6 +800,8 @@ ThalesHUD
 Settings.inc
 ↓
 HWiNFO
+↓
+Inicialização automática do HWiNFO
 ↓
 WebNowPlaying
 ↓
@@ -718,11 +816,11 @@ Layout
 
 ---
 
-# 35. Meu Settings.inc sumiu depois de clonar o GitHub
+# 35. Settings.inc não existe depois de clonar do GitHub
 
 Isso é esperado.
 
-`Settings.inc` está propositalmente fora do Git.
+`Settings.inc` é propositalmente excluído do Git.
 
 Crie novamente a partir de:
 
@@ -734,21 +832,85 @@ Isso impede que configurações específicas de uma máquina sejam distribuídas
 
 ---
 
-# 36. Alterei algo e quero voltar atrás
+# 36. Alterei alguma coisa e quero desfazer
 
-Se o projeto estiver sendo controlado pelo Git, consulte primeiro:
+Se o projeto estiver sob controle de versão do Git, execute primeiro:
 
 ```powershell
 git status
 ```
 
-Antes de descartar qualquer alteração, confira exatamente quais arquivos foram modificados.
+Antes de descartar qualquer alteração, verifique exatamente quais arquivos foram modificados.
 
-Evite apagar ou sobrescrever arquivos sem saber o que será perdido.
+Evite excluir ou sobrescrever arquivos antes de entender o que será perdido.
 
 ---
 
-# 37. Ainda não funciona
+# 37. HWiNFO não aparece nos Aplicativos de inicialização
+
+Isso pode ser normal.
+
+Quando **Inicialização automática** está habilitada, o HWiNFO pode utilizar uma Tarefa Agendada do Windows em vez do mecanismo tradicional de Aplicativos de inicialização.
+
+Verifique a existência da tarefa com:
+
+```powershell
+Get-ScheduledTask |
+    Where-Object {
+        $_.TaskName -match "HWiNFO" -or
+        $_.TaskPath -match "HWiNFO"
+    } |
+    Select-Object TaskName, TaskPath, State
+```
+
+Se a tarefa `HWiNFO` existir e seu estado for:
+
+```text
+Ready
+```
+
+a tarefa está habilitada e aguardando seu gatilho.
+
+Você pode verificar o gatilho com:
+
+```powershell
+Get-ScheduledTask -TaskName "HWiNFO" |
+    Select-Object -ExpandProperty Triggers |
+    Select-Object `
+        @{Name="Type";Expression={$_.CimClass.CimClassName}},
+        Enabled,
+        Delay,
+        UserId
+```
+
+A configuração testada com o ThalesHUD utiliza:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+---
+
+# 38. HWiNFO inicia, mas os valores do System ainda não aparecem
+
+Aguarde alguns segundos após entrar no Windows.
+
+A tarefa agendada do HWiNFO testada utiliza um atraso de cinco segundos na inicialização.
+
+Se os valores ainda não aparecerem:
+
+1. confirme que o HWiNFO está sendo executado;
+2. confirme que os sensores estão ativos;
+3. atualize `System\System.ini`;
+4. verifique os índices dos sensores em `Settings.inc`;
+5. confirme que os valores esperados existem em `Software\HWiNFO64\VSB`.
+
+Se atualizar manualmente `System.ini` resolver o problema, é possível que o Rainmeter tenha sido carregado antes que o HWiNFO terminasse de publicar os dados dos sensores.
+
+---
+
+# 39. Ainda não funciona
 
 Antes de abrir uma issue, reúna:
 
@@ -758,26 +920,26 @@ Versão do Rainmeter
 Versão do HWiNFO
 Versão do Windhawk
 Versão do Windows 11 Taskbar Styler
-Módulo com problema
-Descrição do comportamento
+Módulo afetado
+Descrição do problema
 Screenshot
 ```
 
-Também informe se o problema acontece:
+Informe também se o problema acontece:
 
 ```text
 sempre
-depois do boot
-depois de atualizar o Windows
-depois de atualizar o Rainmeter
-depois de modificar uma configuração
+após a inicialização
+após uma atualização do Windows
+após uma atualização do Rainmeter
+após alterar alguma configuração
 ```
 
-Essas informações tornam o diagnóstico muito mais simples.
+Isso facilita bastante o diagnóstico.
 
 ---
 
-# 38. Segurança
+# 40. Segurança
 
 Nunca publique em uma issue:
 
@@ -787,13 +949,13 @@ Nunca publique em uma issue:
 - informações privadas;
 - arquivos contendo segredos.
 
-Antes de enviar `Settings.inc`, verifique seu conteúdo.
+Antes de compartilhar `Settings.inc`, revise seu conteúdo.
 
 Na maioria dos casos, não será necessário compartilhar esse arquivo.
 
 ---
 
-# 39. Documentação relacionada
+# 41. Documentação relacionada
 
 Instalação:
 
@@ -803,16 +965,16 @@ Configuração:
 
 [CONFIGURATION.pt-BR.md](CONFIGURATION.pt-BR.md)
 
-Taskbar:
+Barra de tarefas:
 
 [TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
 
 Página principal:
 
-[README em Português](../README.pt-BR.md)
+[README](../README.pt-BR.md)
 
 ---
 
 ## ThalesHUD v1.0.0
 
-Se quebrou, provavelmente dá para consertar sem formatar o Windows. :)
+Se quebrou, provavelmente você não precisa reinstalar o Windows. :)

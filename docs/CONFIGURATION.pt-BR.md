@@ -1,77 +1,85 @@
-# Configuração do ThalesHUD
+# Configuração — ThalesHUD
 
 🌐 Idiomas: [English](CONFIGURATION.md) | [Português](CONFIGURATION.pt-BR.md)
 
-Este documento descreve as principais configurações do ThalesHUD depois da instalação.
+Este documento explica como configurar o **ThalesHUD v1.0.0** após a instalação.
 
-Para o processo completo de instalação, consulte:
-
-[INSTALLATION.pt-BR.md](INSTALLATION.pt-BR.md)
+O objetivo é manter configurações específicas de cada computador separadas dos arquivos principais das skins, permitindo que o projeto seja versionado, compartilhado e restaurado com segurança.
 
 ---
 
-# 1. Arquivos de configuração
+# 1. Visão geral da configuração
 
-O ThalesHUD separa código e configurações locais.
+O ThalesHUD separa os arquivos reutilizáveis do projeto das configurações locais de cada máquina.
 
-O modelo público é:
-
-```text
-@Resources\Settings.example.inc
-```
-
-A configuração utilizada pelo computador é:
+O principal arquivo de configuração local é:
 
 ```text
 @Resources\Settings.inc
 ```
 
-`Settings.inc` não é versionado pelo Git.
+Esse arquivo contém configurações que podem variar entre computadores, como:
 
-Isso permite manter informações específicas de cada computador fora do repositório.
+- localização;
+- coordenadas geográficas;
+- unidade de temperatura;
+- dispositivo de áudio;
+- índices dos sensores do HWiNFO.
+
+Como esses valores são específicos de cada máquina, `Settings.inc` é propositalmente ignorado pelo Git.
+
+Um modelo público é fornecido em:
+
+```text
+@Resources\Settings.example.inc
+```
 
 ---
 
-# 2. Criando Settings.inc
+# 2. Criando o Settings.inc
 
-Dentro de:
+Depois de clonar ou baixar o ThalesHUD, navegue até:
 
 ```text
-ThalesHUD\@Resources
+@Resources
 ```
 
-copie:
+Você encontrará:
 
 ```text
 Settings.example.inc
 ```
 
-e renomeie a cópia para:
+Crie uma cópia e renomeie para:
 
 ```text
 Settings.inc
 ```
 
-A estrutura deverá ficar:
+A estrutura final deve conter os dois arquivos:
 
 ```text
-@Resources/
-├── Data/
-├── Scripts/
+@Resources
 ├── Settings.example.inc
 └── Settings.inc
 ```
 
-Não renomeie ou remova `Settings.example.inc`.
+Não exclua `Settings.example.inc`.
+
+Ele funciona como modelo público de configuração do projeto.
 
 ---
 
-# 3. Estrutura de Settings.inc
+# 3. Estrutura do Settings
 
-A configuração padrão possui:
+A configuração padrão segue esta estrutura:
 
 ```ini
 [Variables]
+
+; ==================================================
+; LOCATION
+; ==================================================
 
 LocationName=YOUR CITY
 LocationRegion=YOUR REGION
@@ -81,7 +89,15 @@ Longitude=0
 
 TemperatureUnit=celsius
 
+; ==================================================
+; AUDIO DEVICE
+; ==================================================
+
 AudioDeviceName=YOUR AUDIO DEVICE
+
+; ==================================================
+; HWiNFO SENSOR INDEXES
+; ==================================================
 
 HWiNFORAMIndex=0
 HWiNFOCPUUsageIndex=1
@@ -90,120 +106,103 @@ HWiNFOGPUTempIndex=3
 HWiNFOGPUUsageIndex=4
 ```
 
+Cada seção é explicada abaixo.
+
 ---
 
 # 4. Localização
 
-Configure:
-
-```ini
-LocationName=
-LocationRegion=
-Latitude=
-Longitude=
-```
+O módulo Weather exibe a cidade e a região configuradas.
 
 Exemplo:
 
 ```ini
 LocationName=CURITIBA
 LocationRegion=PR
+```
 
+Esses valores são apenas identificadores visuais.
+
+Eles não determinam os dados meteorológicos retornados pelo Open-Meteo.
+
+As coordenadas geográficas são responsáveis por isso.
+
+---
+
+# 5. Latitude e longitude
+
+Os dados meteorológicos são obtidos utilizando latitude e longitude.
+
+Exemplo:
+
+```ini
 Latitude=-25.4284
 Longitude=-49.2733
 ```
 
-Latitude e longitude são utilizadas pelos módulos que precisam de informações geográficas.
+Utilize as coordenadas da cidade ou localização que deseja representar no módulo Weather.
 
-Use coordenadas em formato decimal.
+O módulo utiliza essas variáveis ao solicitar os dados ao Open-Meteo.
+
+Estrutura de exemplo:
+
+```text
+https://api.open-meteo.com/
+```
+
+Nenhuma chave de API é necessária.
 
 ---
 
-# 5. Unidade de temperatura
+# 6. Unidade de temperatura
 
-Por padrão:
+A configuração padrão utiliza:
 
 ```ini
 TemperatureUnit=celsius
 ```
 
-A versão atual foi desenvolvida principalmente utilizando Celsius.
+O ThalesHUD v1.0.0 foi projetado e testado principalmente utilizando Celsius.
+
+Caso você modifique a implementação do Weather para suportar outra unidade, altere esse valor conforme necessário.
 
 ---
 
-# 6. Weather
+# 7. Dispositivo de áudio
 
-O módulo está localizado em:
+O arquivo de configuração inclui:
 
-```text
-Weather\Weather.ini
+```ini
+AudioDeviceName=YOUR AUDIO DEVICE
 ```
 
-Ele utiliza o serviço Open-Meteo.
-
-Nenhuma API key é necessária.
-
-As coordenadas são obtidas através de:
-
-```text
-@Resources\Settings.inc
-```
-
-Depois de alterar a localização:
-
-1. salve `Settings.inc`;
-2. abra o Rainmeter;
-3. atualize `Weather`;
-4. confirme a nova localização e temperatura.
-
----
-
-# 7. System
-
-O módulo:
-
-```text
-System\System.ini
-```
-
-exibe informações de hardware.
-
-A versão atual monitora:
-
-```text
-RAM
-CPU Usage
-CPU Temperature
-GPU Usage
-GPU Temperature
-```
-
-Os sensores são obtidos através do HWiNFO.
-
----
-
-# 8. Integração com HWiNFO
-
-O ThalesHUD lê valores publicados pelo HWiNFO através do Registro do Windows.
-
-O caminho utilizado pela versão atual é:
-
-```text
-Software\HWiNFO64\VSB
-```
-
-Os valores utilizados pelo `System.ini` seguem o formato:
-
-```text
-ValueRaw0
-ValueRaw1
-ValueRaw2
-...
-```
-
-Por isso existem índices configuráveis em `Settings.inc`.
+Substitua o valor pelo nome exato do dispositivo exibido pelo Windows.
 
 Exemplo:
+
+```ini
+AudioDeviceName=MEU HEADSET
+```
+
+Essa variável existe para manter configurações relacionadas ao áudio fora dos arquivos reutilizáveis das skins.
+
+Os nomes dos dispositivos podem variar entre:
+
+- computadores;
+- adaptadores Bluetooth;
+- drivers;
+- instalações do Windows;
+- firmware do dispositivo.
+
+Evite inserir diretamente o nome de um dispositivo pessoal em um arquivo `.ini` público.
+
+---
+
+# 8. Índices dos sensores do HWiNFO
+
+O módulo System lê informações de hardware disponibilizadas pelo HWiNFO.
+
+A configuração atual utiliza:
 
 ```ini
 HWiNFORAMIndex=0
@@ -211,191 +210,359 @@ HWiNFOCPUUsageIndex=1
 HWiNFOCPUTempIndex=2
 HWiNFOGPUTempIndex=3
 HWiNFOGPUUsageIndex=4
+```
+
+Esses valores correspondem às entradas de sensores disponibilizadas em:
+
+```text
+Software\HWiNFO64\VSB
+```
+
+A skin System lê valores como:
+
+```text
+ValueRaw0
+ValueRaw1
+ValueRaw2
+ValueRaw3
+ValueRaw4
 ```
 
 O índice correto pode variar entre computadores e configurações do HWiNFO.
 
 Não assuma que os números utilizados por outra máquina serão iguais aos seus.
 
+## Inicialização automática
+
+Para que as métricas de CPU, GPU e RAM estejam disponíveis automaticamente após entrar no Windows, configure o HWiNFO para iniciar junto com a sessão.
+
+Em **Configurações → Geral / Interface do usuário**, habilite:
+
+- **Mostrar Sensores na inicialização**
+- **Inicialização automática**
+- **Minimizar Sensores na inicialização**
+
+Ao habilitar **Inicialização automática**, o HWiNFO cria uma Tarefa Agendada do Windows chamada:
+
+```text
+HWiNFO
+```
+
+Na configuração testada com o ThalesHUD, essa tarefa utiliza um gatilho de logon com atraso de 5 segundos:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+Isso permite que o HWiNFO inicie automaticamente, disponibilize os sensores necessários e permaneça minimizado durante o uso normal do Windows.
+
+> O HWiNFO pode não aparecer em **Gerenciador de Tarefas → Aplicativos de inicialização**, pois sua inicialização automática é feita através do Agendador de Tarefas.
+
 ---
 
 # 9. Sensores necessários
 
-Configure no HWiNFO valores equivalentes a:
+O ThalesHUD v1.0.0 espera cinco valores de hardware:
 
 ```text
-RAM Usage
-CPU Total Usage
-CPU Temperature
-GPU Temperature
-GPU Usage
+Uso de RAM
+Uso de CPU
+Temperatura da CPU
+Temperatura da GPU
+Uso da GPU
 ```
 
-Depois associe cada posição ao respectivo índice em:
+Os nomes exatos dos sensores podem variar conforme o hardware.
+
+Por exemplo, a temperatura da CPU pode aparecer como:
+
+```text
+CPU Package
+CPU (Tctl/Tdie)
+Core Temperatures
+```
+
+Os valores da GPU também podem variar entre hardware NVIDIA, AMD e Intel.
+
+Escolha o sensor que melhor representa a métrica desejada.
+
+---
+
+# 10. Encontrando os índices do HWiNFO
+
+Abra o HWiNFO e confirme se os sensores necessários estão disponíveis.
+
+Os valores utilizados pelo ThalesHUD precisam estar disponíveis através da interface de Registro do HWiNFO.
+
+O módulo System atualmente lê:
+
+```text
+RegKey=Software\HWiNFO64\VSB
+```
+
+com valores baseados nos índices definidos em `Settings.inc`.
+
+Por exemplo:
+
+```ini
+HWiNFOCPUUsageIndex=1
+```
+
+faz com que a skin leia:
+
+```text
+ValueRaw1
+```
+
+Se `ValueRaw1` corresponder ao uso da CPU na sua máquina, a configuração está correta.
+
+Se corresponder a outro sensor, altere o índice.
+
+---
+
+# 11. Testando os valores do HWiNFO
+
+Você pode inspecionar os valores do Registro do HWiNFO utilizando PowerShell.
+
+Exemplo:
+
+```powershell
+Get-ItemProperty "HKCU:\Software\HWiNFO64\VSB"
+```
+
+Dependendo da configuração do HWiNFO, você poderá encontrar valores como:
+
+```text
+ValueRaw0
+ValueRaw1
+ValueRaw2
+ValueRaw3
+ValueRaw4
+```
+
+Compare esses valores com os sensores exibidos atualmente pelo HWiNFO.
+
+Isso ajuda a identificar qual índice pertence a cada métrica.
+
+---
+
+# 12. Mapeamento do módulo System
+
+O módulo System utiliza as variáveis aproximadamente da seguinte forma:
+
+```text
+HWiNFORAMIndex
+        ↓
+Uso de RAM
+
+HWiNFOCPUUsageIndex
+        ↓
+Uso de CPU
+
+HWiNFOCPUTempIndex
+        ↓
+Temperatura da CPU
+
+HWiNFOGPUTempIndex
+        ↓
+Temperatura da GPU
+
+HWiNFOGPUUsageIndex
+        ↓
+Uso da GPU
+```
+
+Depois de alterar os índices, atualize:
+
+```text
+System\System.ini
+```
+
+através do Rainmeter.
+
+---
+
+# 13. Configuração do Weather
+
+O módulo Weather lê:
+
+```ini
+LocationName
+LocationRegion
+Latitude
+Longitude
+TemperatureUnit
+```
+
+de:
+
+```text
+@Resources\Settings.inc
+```
+
+Em seguida, o módulo solicita as informações meteorológicas ao Open-Meteo.
+
+Se as informações meteorológicas não aparecerem:
+
+1. confirme sua conexão com a internet;
+2. verifique a latitude;
+3. verifique a longitude;
+4. confirme que `Settings.inc` existe;
+5. atualize a skin Weather.
+
+---
+
+# 14. Privacidade da localização
+
+As coordenadas ficam armazenadas localmente em:
 
 ```text
 Settings.inc
 ```
 
-Exemplo conceitual:
+e são propositalmente excluídas do Git.
+
+Isso permite que cada usuário configure sua própria localização sem modificar os arquivos públicos do projeto.
+
+Antes de publicar um fork, confirme que:
 
 ```text
-ValueRaw0 → RAM
-ValueRaw1 → CPU Usage
-ValueRaw2 → CPU Temperature
-ValueRaw3 → GPU Temperature
-ValueRaw4 → GPU Usage
+@Resources/Settings.inc
 ```
 
-resulta em:
-
-```ini
-HWiNFORAMIndex=0
-HWiNFOCPUUsageIndex=1
-HWiNFOCPUTempIndex=2
-HWiNFOGPUTempIndex=3
-HWiNFOGPUUsageIndex=4
-```
+continua sendo ignorado.
 
 ---
 
-# 10. Testando System
+# 15. WebNowPlaying
 
-Depois de configurar os sensores:
+O módulo Audio utiliza:
 
-1. mantenha o HWiNFO em execução;
-2. atualize `System.ini`;
-3. gere alguma carga no computador;
-4. observe CPU e GPU;
-5. confirme se os valores mudam.
+```text
+WebNowPlaying
+```
 
-Valores permanentemente zerados normalmente indicam índice incorreto ou valor não publicado pelo HWiNFO.
+para obter informações de mídia.
+
+A implementação atual lê informações como:
+
+```text
+título
+artista
+estado do player
+posição
+duração
+volume
+```
+
+O módulo também fornece controles de reprodução.
 
 ---
 
-# 11. Audio
+# 16. Comportamento do Spotify
 
-O módulo de áudio está em:
+O ThalesHUD foi projetado tendo o Spotify como principal fonte de mídia.
 
-```text
-Audio\Audio.ini
-```
-
-Ele utiliza WebNowPlaying para receber informações de mídia.
-
-São exibidos:
-
-```text
-Track
-Artist
-Progress
-Position
-Duration
-Volume
-Playback State
-```
-
-Também existem controles para:
-
-```text
-Previous
-Play / Pause
-Next
-```
-
----
-
-# 12. WebNowPlaying
-
-O WebNowPlaying deve estar instalado e funcionando antes de carregar completamente o módulo Audio.
-
-Se nenhuma mídia estiver disponível, o módulo pode permanecer sem informações de reprodução.
-
-A integração exata depende do player e da forma como a mídia está sendo reproduzida.
-
----
-
-# 13. Spotify
-
-A implementação atual possui lógica adicional em:
+O módulo Audio contém:
 
 ```text
 @Resources\Scripts\SpotifyPlayer.lua
 ```
 
-Esse script auxilia o comportamento do módulo relacionado ao Spotify.
+que auxilia no comportamento relacionado ao Spotify.
 
-Depois de configurar WebNowPlaying:
+Como o WebNowPlaying interage com sessões de mídia ativas, ocasionalmente outra fonte de mídia pode aparecer.
 
-1. abra o Spotify;
-2. reproduza uma música;
-3. atualize `Audio.ini`;
-4. confirme música e artista;
-5. teste Play/Pause;
-6. teste Previous;
-7. teste Next.
-
----
-
-# 14. Dispositivo de áudio
-
-O dispositivo pode ser configurado em:
-
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
-
-Use o nome apresentado pelo Windows.
-
-Evite colocar o nome do seu dispositivo diretamente em `Audio.ini`.
-
-Configurações específicas de hardware devem permanecer em:
+Exemplos:
 
 ```text
-Settings.inc
+YouTube
+Twitch
+mídia do navegador
+outro player
 ```
+
+Se isso acontecer, pause ou feche a outra fonte de mídia e teste novamente.
 
 ---
 
-# 15. Mission
+# 17. Dados do Mission
 
-Os dados do Mission ficam em:
+O conteúdo do Mission é armazenado separadamente do módulo visual.
+
+O arquivo de dados é:
 
 ```text
 @Resources\Data\Mission.inc
 ```
 
-Estrutura:
+Esse arquivo contém a missão ativa e as tarefas na fila.
+
+Exemplo de estrutura:
 
 ```ini
 [Variables]
 
-MissionName=SETUP THALESHUD
+MissionName=TAREFA ATIVA
 
-Goal1=CUSTOMIZE SYSTEM
-Goal2=CONFIGURE WEATHER
-Goal3=CONFIGURE SPOTIFY
-Goal4=CHOOSE WALLPAPER
+Goal1=PRÓXIMA TAREFA
+Goal2=OUTRA TAREFA
+Goal3=
+Goal4=
 Goal5=
 ```
 
-`MissionName` representa a tarefa ativa.
+A skin visual é:
 
-`Goal1` até `Goal5` representam a fila.
+```text
+Mission\Mission.ini
+```
+
+Evite editar `Mission.ini` quando quiser apenas alterar o conteúdo das tarefas.
 
 ---
 
-# 16. Concluir a missão ativa
+# 18. Editor do Mission
 
-Clique no texto da missão abaixo de:
+Ao clicar em:
 
 ```text
-ACTIVE
+MISSION // 01
 ```
 
-A missão atual será removida.
+o arquivo de dados do Mission é aberto para edição.
 
-A fila avança automaticamente:
+A ação utiliza:
+
+```text
+@Resources\Scripts\EditMission.ps1
+```
+
+O script abre:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+no Bloco de Notas.
+
+Depois de editar:
+
+1. salve o arquivo;
+2. feche o Bloco de Notas.
+
+O módulo Mission passará a utilizar os dados atualizados.
+
+---
+
+# 19. Concluindo a missão ativa
+
+A missão ACTIVE é interativa.
+
+Ao clicar na tarefa ativa, ela é marcada como concluída.
+
+A fila é automaticamente reorganizada:
 
 ```text
 Goal1 → MissionName
@@ -406,88 +573,112 @@ Goal5 → Goal4
 vazio → Goal5
 ```
 
-Isso permite utilizar o gadget como uma pequena fila de execução.
-
----
-
-# 17. Concluir uma tarefa fora de ordem
-
-As tarefas dentro de `GOALS` também são clicáveis.
-
-Ao clicar em uma tarefa específica:
-
-1. somente ela é removida;
-2. as tarefas abaixo sobem;
-3. a missão ACTIVE permanece inalterada.
-
----
-
-# 18. Editar Mission
-
-Clique em:
+Esse comportamento é controlado por:
 
 ```text
-MISSION // 01
+@Resources\Scripts\Mission.lua
 ```
-
-O script:
-
-```text
-@Resources\Scripts\EditMission.ps1
-```
-
-abre os dados no Bloco de Notas.
-
-Depois de editar:
-
-1. salve;
-2. feche o Bloco de Notas;
-3. o módulo será atualizado.
 
 ---
 
-# 19. Goals
+# 20. Concluindo uma missão da fila
 
-Os objetivos de prazo maior ficam em:
+As missões na fila também são interativas.
+
+Ao clicar diretamente em uma tarefa da fila, somente aquele item específico é removido.
+
+Exemplo:
+
+Antes:
+
+```text
+ACTIVE
+Tarefa A
+
+GOALS
+Tarefa B
+Tarefa C
+Tarefa D
+Tarefa E
+Tarefa F
+```
+
+Se `Tarefa D` for concluída:
+
+```text
+ACTIVE
+Tarefa A
+
+GOALS
+Tarefa B
+Tarefa C
+Tarefa E
+Tarefa F
+```
+
+A tarefa ativa não é alterada.
+
+Os itens restantes sobem automaticamente.
+
+---
+
+# 21. Editando o Mission manualmente
+
+Você também pode editar:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+manualmente.
+
+Mantenha a seguinte estrutura:
+
+```ini
+[Variables]
+
+MissionName=
+Goal1=
+Goal2=
+Goal3=
+Goal4=
+Goal5=
+```
+
+Não remova:
+
+```ini
+[Variables]
+```
+
+O Rainmeter precisa dessa seção para carregar os valores corretamente.
+
+---
+
+# 22. Dados do Goals
+
+Os Goals são armazenados em:
 
 ```text
 @Resources\Data\Goals.inc
 ```
 
-As categorias da versão atual são:
+A versão atual organiza os objetivos em duas categorias:
 
 ```text
 PERSONAL
 PROJECTS
 ```
 
-Exemplo:
+O módulo visual é:
 
-```ini
-[Variables]
-
-Personal1=ADD YOUR PERSONAL GOAL
-Personal2=
-Personal3=
-Personal4=
-
-Project1=ADD YOUR PROJECT GOAL
-Project2=
-Project3=
-Project4=
+```text
+Goals\Goals.ini
 ```
 
 ---
 
-# 20. Concluir Goals
-
-Clique diretamente em um objetivo para removê-lo.
-
-Os itens restantes são compactados automaticamente para evitar espaços vazios entre objetivos.
-
----
-
-# 21. Editar Goals
+# 23. Editor do Goals
 
 Clique em:
 
@@ -495,169 +686,437 @@ Clique em:
 GOALS // 01
 ```
 
-O script:
+para abrir o arquivo de dados dos Goals.
+
+A ação utiliza:
 
 ```text
 @Resources\Scripts\EditGoals.ps1
 ```
 
-abre o arquivo de dados no Bloco de Notas.
+Depois de editar:
 
-Depois de salvar e fechar o editor, o módulo é atualizado.
+1. salve o arquivo;
+2. feche o Bloco de Notas.
 
 ---
 
-# 22. Clock
+# 24. Concluindo Goals
 
-O módulo está localizado em:
+Os Goals podem ser clicados diretamente.
+
+Quando um objetivo é concluído, os itens restantes daquela categoria são reorganizados automaticamente.
+
+Esse comportamento é controlado por:
+
+```text
+@Resources\Scripts\Goals.lua
+```
+
+A estrutura visual permanece inalterada.
+
+---
+
+# 25. Editando Goals manualmente
+
+Você pode editar manualmente:
+
+```text
+@Resources\Data\Goals.inc
+```
+
+Mantenha intacta a estrutura esperada das variáveis.
+
+Não remova a seção:
+
+```ini
+[Variables]
+```
+
+---
+
+# 26. Módulo Clock
+
+O módulo Clock não exige configuração específica da máquina.
+
+Ele utiliza o horário do sistema Windows.
+
+A skin é:
 
 ```text
 Clock\Clock.ini
 ```
 
-Ele utiliza o horário e a data fornecidos pelo próprio Windows.
-
-Não é necessária uma API externa.
+Se o horário exibido estiver incorreto, verifique primeiro as configurações de data, hora e fuso horário do Windows.
 
 ---
 
-# 23. Celestial
+# 27. Módulo Celestial
 
-O módulo está localizado em:
+O módulo Celestial fornece informações astronômicas decorativas.
+
+A skin é:
 
 ```text
 Celestial\Celestial.ini
 ```
 
-Ele fornece informações astronômicas em uma apresentação compacta integrada ao restante do HUD.
+Sua finalidade é principalmente visual e temática.
 
-As configurações geográficas compartilhadas devem permanecer em `Settings.inc`.
+Ele não exige o mesmo tipo de configuração específica da máquina utilizado pelo Weather ou System.
 
 ---
 
-# 24. Orbit
+# 28. Módulo Orbit
 
-O módulo está localizado em:
+O módulo Orbit fornece a visualização orbital central.
+
+A skin é:
 
 ```text
 Orbit\Orbit.ini
 ```
 
-Sua função é principalmente visual.
-
-Ele complementa o bloco astronômico sem exigir configuração específica do usuário na instalação padrão.
+Ele é principalmente um componente visual e não exige configuração local.
 
 ---
 
-# 25. Fonte
+# 29. Fonte
 
-A identidade visual da versão 1 utiliza:
+O ThalesHUD utiliza:
 
 ```text
 Rajdhani
 ```
 
-Os módulos normalmente definem:
+Os arquivos das skins referenciam a fonte através de variáveis como:
 
 ```ini
 FontName=Rajdhani
 ```
 
-e posteriormente:
+e:
 
 ```ini
 FontFace=#FontName#
 ```
 
-Alterar `FontName` permite experimentar outra tipografia.
+Instale a Rajdhani antes de investigar diferenças no layout.
 
-Mudanças de fonte podem alterar largura, altura e alinhamento dos elementos.
+Uma fonte alternativa pode alterar:
 
----
-
-# 26. Personalização visual
-
-Os arquivos `.ini` podem ser personalizados para alterar:
-
-- cores;
-- transparência;
-- tamanho;
-- tipografia;
-- espaçamento;
+- largura do texto;
 - alinhamento;
-- posição;
-- textos.
-
-Antes de modificar significativamente um módulo, mantenha uma cópia funcional ou utilize Git para controlar as alterações.
+- espaçamento;
+- dimensões dos módulos.
 
 ---
 
-# 27. Caminhos
+# 30. Resolução da tela
 
-Evite caminhos absolutos como:
+O layout de referência foi criado para:
 
 ```text
-C:\Users\Nome\...
+1920 × 1080
 ```
 
-Prefira recursos fornecidos pelo Rainmeter, variáveis de ambiente ou caminhos relativos.
+Outras resoluções podem exigir reposicionamento manual.
 
-O projeto foi estruturado dessa forma para continuar funcionando independentemente do nome do usuário ou uso do OneDrive.
+As posições das skins do Rainmeter não são necessariamente idênticas entre:
+
+- resoluções;
+- níveis de escala;
+- configurações de monitores.
+
+Os módulos ainda podem funcionar normalmente.
 
 ---
 
-# 28. Configurações privadas
+# 31. Escala do Windows
 
-Não coloque no código versionado:
+O ambiente de referência utiliza a escala padrão do Windows.
 
-- senhas;
-- tokens;
-- API keys privadas;
-- caminhos pessoais;
-- informações específicas desnecessárias;
-- credenciais.
+Se o seu sistema utilizar:
 
-Quando uma configuração for específica da máquina, utilize:
+```text
+125%
+150%
+175%
+```
+
+ou outro valor, alguns espaçamentos visuais podem ficar diferentes.
+
+Se necessário, reposicione as skins manualmente.
+
+---
+
+# 32. Wallpaper
+
+O wallpaper de referência está armazenado em:
+
+```text
+assets\wallpapers
+```
+
+O wallpaper original do ThalesHUD utiliza:
+
+```text
+1920 × 1080
+16:9
+```
+
+Se sua tela utilizar outra proporção, o Windows poderá recortar a imagem.
+
+Escolha a opção de ajuste de plano de fundo que funcionar melhor para sua tela.
+
+---
+
+# 33. Configuração da barra de tarefas
+
+A personalização da barra de tarefas não é controlada pelo Rainmeter.
+
+Ela utiliza:
+
+```text
+Windhawk
+Windows 11 Taskbar Styler
+DockLike
+```
+
+A configuração detalhada está documentada separadamente:
+
+[TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
+
+---
+
+# 34. Filosofia de configuração local
+
+O ThalesHUD separa:
+
+```text
+código reutilizável
+```
+
+de:
+
+```text
+configuração específica da máquina
+```
+
+Sempre que possível, evite colocar valores pessoais ou específicos do hardware diretamente em:
+
+```text
+*.ini
+*.lua
+*.ps1
+```
+
+Quando apropriado, prefira armazenar valores configuráveis em:
+
+```text
+@Resources\Settings.inc
+```
+
+---
+
+# 35. Git e Settings.inc
+
+O `.gitignore` do projeto contém:
+
+```gitignore
+@Resources/Settings.inc
+```
+
+Isso impede que configurações locais sejam adicionadas ao Git.
+
+Você pode confirmar com:
+
+```powershell
+git check-ignore -v "@Resources/Settings.inc"
+```
+
+A saída esperada deve fazer referência a:
+
+```text
+.gitignore
+```
+
+---
+
+# 36. Atualizando o modelo público
+
+Se uma versão futura adicionar uma nova variável de configuração local, atualize:
+
+```text
+@Resources\Settings.example.inc
+```
+
+Exemplo:
+
+```ini
+NewSetting=YOUR VALUE
+```
+
+Depois documente a nova variável aqui.
+
+Não coloque seu valor pessoal no modelo público.
+
+---
+
+# 37. Fluxo seguro de configuração
+
+Fluxo recomendado:
+
+```text
+Settings.example.inc
+        ↓
+copiar
+        ↓
+Settings.inc
+        ↓
+configurar valores locais
+        ↓
+testar
+        ↓
+manter Settings.inc fora do Git
+```
+
+Isso mantém o repositório reutilizável.
+
+---
+
+# 38. Depois de alterar a configuração
+
+Depois de modificar `Settings.inc`, atualize a skin afetada.
+
+Por exemplo:
+
+```text
+Configuração do Weather alterada
+        ↓
+Atualizar Weather.ini
+```
+
+ou:
+
+```text
+Índices do HWiNFO alterados
+        ↓
+Atualizar System.ini
+```
+
+Você também pode utilizar:
+
+```text
+Rainmeter → Atualizar tudo
+```
+
+---
+
+# 39. Backup
+
+O repositório público não funciona como backup de:
 
 ```text
 Settings.inc
 ```
 
-Esse arquivo está no `.gitignore`.
+porque esse arquivo é propositalmente ignorado.
+
+Se quiser preservar suas configurações locais para uma futura reinstalação do Windows, faça um backup privado de:
+
+```text
+@Resources\Settings.inc
+```
+
+Não publique esse backup sem antes revisar seu conteúdo.
 
 ---
 
-# 29. Aplicando alterações
+# 40. Segurança
 
-Depois de modificar arquivos `.ini` ou `.inc`:
+Antes de fazer commit, verifique se existem:
 
-1. salve o arquivo;
-2. atualize a skin correspondente no Rainmeter.
+- senhas;
+- tokens;
+- chaves de API;
+- caminhos privados;
+- informações pessoais;
+- identificadores específicos da máquina.
 
-Alguns módulos interativos já executam atualização automaticamente.
+Um comando útil é:
+
+```powershell
+git diff --cached
+```
+
+Revise o que será incluído no commit antes de enviar.
 
 ---
 
-# 30. Próximos documentos
+# 41. Ordem recomendada de configuração
 
-Instalação:
+Para uma nova instalação:
 
-[INSTALLATION.pt-BR.md](INSTALLATION.pt-BR.md)
+```text
+1. Instalar dependências
+2. Instalar Rajdhani
+3. Criar Settings.inc
+4. Configurar localização
+5. Configurar dispositivo de áudio
+6. Configurar HWiNFO
+7. Habilitar inicialização automática do HWiNFO
+8. Configurar WebNowPlaying
+9. Carregar módulos do Rainmeter
+10. Configurar Windhawk
+11. Aplicar wallpaper
+12. Posicionar módulos
+```
 
-Taskbar:
+---
 
-[TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
+# 42. Checklist de configuração
 
-Solução de problemas:
+Antes de considerar a configuração concluída:
+
+```text
+[ ] Settings.inc criado
+[ ] Localização configurada
+[ ] Coordenadas configuradas
+[ ] Dispositivo de áudio configurado
+[ ] Índices do HWiNFO configurados
+[ ] Inicialização automática do HWiNFO habilitada
+[ ] Sensores do HWiNFO funcionando após entrar no Windows
+[ ] WebNowPlaying funcionando
+[ ] Mission editável
+[ ] Conclusão do Mission funcionando
+[ ] Goals editável
+[ ] Conclusão dos Goals funcionando
+[ ] Weather funcionando
+[ ] Métricas do System funcionando
+[ ] Fonte instalada
+[ ] Barra de tarefas configurada
+[ ] Wallpaper aplicado
+```
+
+---
+
+# 43. Solução de problemas
+
+Se algo não funcionar, consulte:
 
 [TROUBLESHOOTING.pt-BR.md](TROUBLESHOOTING.pt-BR.md)
 
-Página principal:
+Para instalação:
 
-[README em Português](../README.pt-BR.md)
+[INSTALLATION.pt-BR.md](INSTALLATION.pt-BR.md)
+
+Para configuração da barra de tarefas:
+
+[TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
 
 ---
 
 ## ThalesHUD v1.0.0
 
-Configuração portátil, simples e reproduzível.
+Configuração concluída.

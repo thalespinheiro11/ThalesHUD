@@ -300,6 +300,33 @@ Detailed sensor configuration is covered in:
 CONFIGURATION.md
 ```
 
+### HWiNFO Automatic Startup
+
+For CPU, GPU and RAM metrics to be available automatically after signing in to Windows, configure HWiNFO to start with your Windows session.
+
+Under **Settings → General / User Interface**, enable:
+
+- **Show Sensors on Startup**
+- **Auto Start**
+- **Minimize Sensors on Startup**
+
+When **Auto Start** is enabled, HWiNFO creates a Windows Scheduled Task named:
+
+```text
+HWiNFO
+```
+
+In the configuration tested with ThalesHUD, this task uses a logon trigger with a 5-second delay:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+This allows HWiNFO to start automatically, expose the required sensor data and remain minimized during normal Windows use.
+
+> HWiNFO may not appear under **Task Manager → Startup apps**, because its automatic startup is handled through Windows Task Scheduler.
+
 ---
 
 # 11. Configure WebNowPlaying
@@ -597,12 +624,15 @@ After login, confirm:
 
 - Rainmeter started;
 - modules loaded;
+- HWiNFO started automatically;
 - HWiNFO is providing data;
 - Weather works;
 - Spotify information appears;
 - Mission works;
 - Goals works;
 - Windhawk applied the taskbar.
+
+If the HWiNFO metrics do not appear but start working after opening HWiNFO manually, review the **HWiNFO Automatic Startup** section above.
 
 ---
 
@@ -616,8 +646,9 @@ After login, confirm:
 [ ] Location configured
 [ ] Weather working
 [ ] HWiNFO installed
+[ ] HWiNFO automatic startup enabled
 [ ] Sensors configured
-[ ] System working
+[ ] System working after Windows login
 [ ] WebNowPlaying installed
 [ ] Spotify working
 [ ] Mission working
@@ -648,6 +679,8 @@ ThalesHUD
 Settings.inc
    ↓
 HWiNFO
+   ↓
+HWiNFO Auto Start
    ↓
 WebNowPlaying
    ↓

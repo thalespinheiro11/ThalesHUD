@@ -141,7 +141,7 @@ If the service is temporarily unavailable, try refreshing the skin again later.
 
 ---
 
-# 6. System Displays Zero Values
+# 6. System Displays Zero or Empty Values
 
 The System module depends on values provided by HWiNFO.
 
@@ -163,6 +163,112 @@ HWiNFOGPUUsageIndex=4
 ```
 
 These indexes may vary between computers.
+
+## Values Work After Opening HWiNFO Manually
+
+If the System values work after manually opening HWiNFO but remain empty after restarting or signing in to Windows, the problem is probably HWiNFO automatic startup.
+
+Under:
+
+```text
+HWiNFO → Settings → General / User Interface
+```
+
+enable:
+
+- **Show Sensors on Startup**
+- **Auto Start**
+- **Minimize Sensors on Startup**
+
+After enabling **Auto Start**, HWiNFO should create a Windows Scheduled Task named:
+
+```text
+HWiNFO
+```
+
+In the configuration tested with ThalesHUD, this task uses:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+This means HWiNFO starts automatically five seconds after Windows logon.
+
+### Why HWiNFO Does Not Appear in Startup Apps
+
+HWiNFO may not appear under:
+
+```text
+Task Manager → Startup apps
+```
+
+This is expected when HWiNFO uses Windows Task Scheduler for automatic startup.
+
+The absence of HWiNFO from the Startup apps list does not necessarily mean that automatic startup is disabled.
+
+### Check the Scheduled Task
+
+Open PowerShell and run:
+
+```powershell
+Get-ScheduledTask |
+    Where-Object {
+        $_.TaskName -match "HWiNFO" -or
+        $_.TaskPath -match "HWiNFO"
+    } |
+    Select-Object TaskName, TaskPath, State
+```
+
+A working configuration may return:
+
+```text
+TaskName TaskPath State
+-------- -------- -----
+HWiNFO   \        Ready
+```
+
+`Ready` means the task is enabled and waiting for its trigger.
+
+To inspect the trigger:
+
+```powershell
+Get-ScheduledTask -TaskName "HWiNFO" |
+    Select-Object -ExpandProperty Triggers |
+    Select-Object `
+        @{Name="Type";Expression={$_.CimClass.CimClassName}},
+        Enabled,
+        Delay,
+        UserId
+```
+
+In the configuration tested with ThalesHUD, the expected result includes:
+
+```text
+Type                  Enabled Delay
+----                  ------- -----
+MSFT_TaskLogonTrigger True    PT5S
+```
+
+`PT5S` represents a five-second delay.
+
+### Test the Task Without Restarting Windows
+
+You can manually start the scheduled task with:
+
+```powershell
+Start-ScheduledTask -TaskName "HWiNFO"
+```
+
+Then refresh:
+
+```text
+System\System.ini
+```
+
+If the System values appear, the HWiNFO integration itself is working.
+
+The remaining issue is related to automatic startup.
 
 ---
 
@@ -695,6 +801,8 @@ Settings.inc
 ↓
 HWiNFO
 ↓
+HWiNFO Auto Start
+↓
 WebNowPlaying
 ↓
 Rainmeter
@@ -738,7 +846,71 @@ Avoid deleting or overwriting files before understanding what will be lost.
 
 ---
 
-# 37. It Still Does Not Work
+# 37. HWiNFO Does Not Appear in Startup Apps
+
+This can be normal.
+
+When **Auto Start** is enabled, HWiNFO can use a Windows Scheduled Task instead of the traditional Startup apps mechanism.
+
+Check for the task with:
+
+```powershell
+Get-ScheduledTask |
+    Where-Object {
+        $_.TaskName -match "HWiNFO" -or
+        $_.TaskPath -match "HWiNFO"
+    } |
+    Select-Object TaskName, TaskPath, State
+```
+
+If the `HWiNFO` task exists and its state is:
+
+```text
+Ready
+```
+
+the task is enabled and waiting for its trigger.
+
+You can inspect the trigger using:
+
+```powershell
+Get-ScheduledTask -TaskName "HWiNFO" |
+    Select-Object -ExpandProperty Triggers |
+    Select-Object `
+        @{Name="Type";Expression={$_.CimClass.CimClassName}},
+        Enabled,
+        Delay,
+        UserId
+```
+
+The configuration tested with ThalesHUD uses:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+---
+
+# 38. HWiNFO Starts but System Values Still Do Not Appear
+
+Wait a few seconds after Windows logon.
+
+The tested HWiNFO scheduled task uses a five-second startup delay.
+
+If the values still do not appear:
+
+1. confirm that HWiNFO is running;
+2. confirm that its sensors are active;
+3. refresh `System\System.ini`;
+4. check the sensor indexes in `Settings.inc`;
+5. verify that the expected values exist under `Software\HWiNFO64\VSB`.
+
+If manually refreshing `System.ini` fixes the issue, Rainmeter may have loaded before HWiNFO finished publishing the sensor data.
+
+---
+
+# 39. It Still Does Not Work
 
 Before opening an issue, gather:
 
@@ -767,7 +939,7 @@ This makes troubleshooting much easier.
 
 ---
 
-# 38. Security
+# 40. Security
 
 Never publish the following in an issue:
 
@@ -783,7 +955,7 @@ In most cases, sharing this file should not be necessary.
 
 ---
 
-# 39. Related Documentation
+# 41. Related Documentation
 
 Installation:
 

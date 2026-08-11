@@ -1,77 +1,85 @@
-# ThalesHUD Configuration
+# Configuration — ThalesHUD
 
 🌐 Languages: [English](CONFIGURATION.md) | [Português](CONFIGURATION.pt-BR.md)
 
-This document describes the main ThalesHUD settings after installation.
+This document explains how to configure **ThalesHUD v1.0.0** after installation.
 
-For the complete installation process, see:
-
-[INSTALLATION.md](INSTALLATION.md)
+The goal is to keep machine-specific settings separated from the main skin files so the project can be safely versioned, shared and restored.
 
 ---
 
-# 1. Configuration Files
+# 1. Configuration Overview
 
-ThalesHUD separates application code from local machine settings.
+ThalesHUD separates reusable project files from local machine settings.
 
-The public template is:
-
-```text
-@Resources\Settings.example.inc
-```
-
-The configuration used by your computer is:
+The main local configuration file is:
 
 ```text
 @Resources\Settings.inc
 ```
 
-`Settings.inc` is not tracked by Git.
+This file contains settings that may vary between computers, such as:
 
-This keeps machine-specific settings outside the public repository.
+- location;
+- geographic coordinates;
+- temperature unit;
+- audio device;
+- HWiNFO sensor indexes.
+
+Because these values are machine-specific, `Settings.inc` is intentionally ignored by Git.
+
+A public template is provided:
+
+```text
+@Resources\Settings.example.inc
+```
 
 ---
 
 # 2. Creating Settings.inc
 
-Inside:
+After cloning or downloading ThalesHUD, navigate to:
 
 ```text
-ThalesHUD\@Resources
+@Resources
 ```
 
-copy:
+You should find:
 
 ```text
 Settings.example.inc
 ```
 
-and rename the copy to:
+Create a copy and rename it to:
 
 ```text
 Settings.inc
 ```
 
-The structure should become:
+The final structure should contain both files:
 
 ```text
-@Resources/
-├── Data/
-├── Scripts/
+@Resources
 ├── Settings.example.inc
 └── Settings.inc
 ```
 
-Do not rename or remove `Settings.example.inc`.
+Do not delete `Settings.example.inc`.
+
+It serves as the public configuration template for the project.
 
 ---
 
-# 3. Settings.inc Structure
+# 3. Settings Structure
 
-The default configuration contains:
+The default configuration follows this structure:
 
 ```ini
 [Variables]
+
+; ==================================================
+; LOCATION
+; ==================================================
 
 LocationName=YOUR CITY
 LocationRegion=YOUR REGION
@@ -81,7 +89,15 @@ Longitude=0
 
 TemperatureUnit=celsius
 
+; ==================================================
+; AUDIO DEVICE
+; ==================================================
+
 AudioDeviceName=YOUR AUDIO DEVICE
+
+; ==================================================
+; HWiNFO SENSOR INDEXES
+; ==================================================
 
 HWiNFORAMIndex=0
 HWiNFOCPUUsageIndex=1
@@ -90,120 +106,103 @@ HWiNFOGPUTempIndex=3
 HWiNFOGPUUsageIndex=4
 ```
 
+Each section is explained below.
+
 ---
 
 # 4. Location
 
-Configure:
-
-```ini
-LocationName=
-LocationRegion=
-Latitude=
-Longitude=
-```
+The Weather module displays the configured city and region.
 
 Example:
 
 ```ini
 LocationName=CURITIBA
 LocationRegion=PR
+```
 
+These values are visual labels.
+
+They do not determine the actual weather data returned by Open-Meteo.
+
+The geographic coordinates are responsible for that.
+
+---
+
+# 5. Latitude and Longitude
+
+Weather data is retrieved using latitude and longitude.
+
+Example:
+
+```ini
 Latitude=-25.4284
 Longitude=-49.2733
 ```
 
-Latitude and longitude are used by modules that require geographic information.
+Use the coordinates of the city or location you want the Weather module to represent.
 
-Use decimal coordinates.
+The Weather module uses these variables when requesting data from Open-Meteo.
+
+Example request structure:
+
+```text
+https://api.open-meteo.com/
+```
+
+No API key is required.
 
 ---
 
-# 5. Temperature Unit
+# 6. Temperature Unit
 
-The default configuration is:
+The default configuration uses:
 
 ```ini
 TemperatureUnit=celsius
 ```
 
-The current version was primarily developed and tested using Celsius.
+ThalesHUD v1.0.0 was designed and tested primarily with Celsius.
+
+If you modify the Weather implementation to support another unit, update this value accordingly.
 
 ---
 
-# 6. Weather
+# 7. Audio Device
 
-The Weather module is located at:
+The configuration file includes:
 
-```text
-Weather\Weather.ini
+```ini
+AudioDeviceName=YOUR AUDIO DEVICE
 ```
 
-It uses Open-Meteo.
-
-No API key is required.
-
-Coordinates are loaded from:
-
-```text
-@Resources\Settings.inc
-```
-
-After changing your location:
-
-1. save `Settings.inc`;
-2. open Rainmeter;
-3. refresh `Weather`;
-4. confirm the new location and temperature.
-
----
-
-# 7. System
-
-The module:
-
-```text
-System\System.ini
-```
-
-displays hardware information.
-
-The current version monitors:
-
-```text
-RAM
-CPU Usage
-CPU Temperature
-GPU Usage
-GPU Temperature
-```
-
-Sensor data is provided by HWiNFO.
-
----
-
-# 8. HWiNFO Integration
-
-ThalesHUD reads values published by HWiNFO through the Windows Registry.
-
-The current version uses:
-
-```text
-Software\HWiNFO64\VSB
-```
-
-Values read by `System.ini` follow this format:
-
-```text
-ValueRaw0
-ValueRaw1
-ValueRaw2
-...
-```
-
-This is why `Settings.inc` contains configurable indexes.
+Replace the value with the exact device name shown by Windows.
 
 Example:
+
+```ini
+AudioDeviceName=MY HEADPHONES
+```
+
+This variable exists so audio-related configuration can remain outside the reusable skin files.
+
+Device names may differ between:
+
+- computers;
+- Bluetooth adapters;
+- drivers;
+- Windows installations;
+- device firmware.
+
+Avoid hardcoding a personal device name directly inside a public `.ini` file.
+
+---
+
+# 8. HWiNFO Sensor Indexes
+
+The System module reads hardware information exposed by HWiNFO.
+
+The current configuration uses:
 
 ```ini
 HWiNFORAMIndex=0
@@ -211,191 +210,359 @@ HWiNFOCPUUsageIndex=1
 HWiNFOCPUTempIndex=2
 HWiNFOGPUTempIndex=3
 HWiNFOGPUUsageIndex=4
+```
+
+These values correspond to sensor entries exposed through:
+
+```text
+Software\HWiNFO64\VSB
+```
+
+The System skin reads values such as:
+
+```text
+ValueRaw0
+ValueRaw1
+ValueRaw2
+ValueRaw3
+ValueRaw4
 ```
 
 The correct indexes may vary between computers and HWiNFO configurations.
 
 Do not assume another machine will use the same values.
 
+## Automatic Startup
+
+For CPU, GPU and RAM metrics to be available automatically after signing in to Windows, configure HWiNFO to start with your Windows session.
+
+Under **Settings → General / User Interface**, enable:
+
+- **Show Sensors on Startup**
+- **Auto Start**
+- **Minimize Sensors on Startup**
+
+When **Auto Start** is enabled, HWiNFO creates a Windows Scheduled Task named:
+
+```text
+HWiNFO
+```
+
+In the configuration tested with ThalesHUD, this task uses a logon trigger with a 5-second delay:
+
+```text
+MSFT_TaskLogonTrigger
+Delay: PT5S
+```
+
+This allows HWiNFO to start automatically, expose the required sensor data and remain minimized during normal Windows use.
+
+> HWiNFO may not appear under **Task Manager → Startup apps**, because its automatic startup is handled through Windows Task Scheduler.
+
 ---
 
 # 9. Required Sensors
 
-Configure HWiNFO values equivalent to:
+ThalesHUD v1.0.0 expects five hardware values:
 
 ```text
-RAM Usage
-CPU Total Usage
-CPU Temperature
-GPU Temperature
-GPU Usage
+RAM usage
+CPU usage
+CPU temperature
+GPU temperature
+GPU usage
 ```
 
-Then associate each published position with the corresponding index in:
+The exact sensor names may differ depending on hardware.
+
+For example, CPU temperature may appear as:
+
+```text
+CPU Package
+CPU (Tctl/Tdie)
+Core Temperatures
+```
+
+GPU values may differ between NVIDIA, AMD and Intel hardware.
+
+Choose the sensor that best represents the desired metric.
+
+---
+
+# 10. Finding HWiNFO Sensor Indexes
+
+Open HWiNFO and confirm that the required sensors are available.
+
+The values used by ThalesHUD must be exposed through the HWiNFO registry interface.
+
+The System module currently reads:
+
+```text
+RegKey=Software\HWiNFO64\VSB
+```
+
+with values based on the indexes defined in `Settings.inc`.
+
+For example:
+
+```ini
+HWiNFOCPUUsageIndex=1
+```
+
+causes the skin to read:
+
+```text
+ValueRaw1
+```
+
+If `ValueRaw1` corresponds to CPU usage on your machine, the configuration is correct.
+
+If it corresponds to another sensor, change the index.
+
+---
+
+# 11. Testing HWiNFO Values
+
+You can inspect the HWiNFO registry values using PowerShell.
+
+Example:
+
+```powershell
+Get-ItemProperty "HKCU:\Software\HWiNFO64\VSB"
+```
+
+Depending on the HWiNFO configuration, you may see values such as:
+
+```text
+ValueRaw0
+ValueRaw1
+ValueRaw2
+ValueRaw3
+ValueRaw4
+```
+
+Compare those values with the sensors currently displayed by HWiNFO.
+
+This helps determine which index belongs to each metric.
+
+---
+
+# 12. System Module Mapping
+
+The System module uses the variables approximately as follows:
+
+```text
+HWiNFORAMIndex
+        ↓
+RAM usage
+
+HWiNFOCPUUsageIndex
+        ↓
+CPU usage
+
+HWiNFOCPUTempIndex
+        ↓
+CPU temperature
+
+HWiNFOGPUTempIndex
+        ↓
+GPU temperature
+
+HWiNFOGPUUsageIndex
+        ↓
+GPU usage
+```
+
+After changing indexes, refresh:
+
+```text
+System\System.ini
+```
+
+through Rainmeter.
+
+---
+
+# 13. Weather Configuration
+
+The Weather module reads:
+
+```ini
+LocationName
+LocationRegion
+Latitude
+Longitude
+TemperatureUnit
+```
+
+from:
+
+```text
+@Resources\Settings.inc
+```
+
+The module then requests weather information from Open-Meteo.
+
+If weather information does not appear:
+
+1. confirm your internet connection;
+2. verify latitude;
+3. verify longitude;
+4. confirm `Settings.inc` exists;
+5. refresh the Weather skin.
+
+---
+
+# 14. Weather Privacy
+
+Coordinates are stored locally in:
 
 ```text
 Settings.inc
 ```
 
-Conceptual example:
+and are intentionally excluded from Git.
+
+This allows each user to configure their own location without modifying the public project files.
+
+Before publishing a fork, verify that:
 
 ```text
-ValueRaw0 → RAM
-ValueRaw1 → CPU Usage
-ValueRaw2 → CPU Temperature
-ValueRaw3 → GPU Temperature
-ValueRaw4 → GPU Usage
+@Resources/Settings.inc
 ```
 
-which results in:
-
-```ini
-HWiNFORAMIndex=0
-HWiNFOCPUUsageIndex=1
-HWiNFOCPUTempIndex=2
-HWiNFOGPUTempIndex=3
-HWiNFOGPUUsageIndex=4
-```
+is still ignored.
 
 ---
 
-# 10. Testing System
+# 15. WebNowPlaying
 
-After configuring the sensors:
+The Audio module uses:
 
-1. keep HWiNFO running;
-2. refresh `System.ini`;
-3. generate some system load;
-4. observe CPU and GPU values;
-5. confirm that the readings change.
+```text
+WebNowPlaying
+```
 
-Values that remain permanently at zero usually indicate an incorrect index or a value that is not being published by HWiNFO.
+to retrieve media information.
+
+The current implementation reads information such as:
+
+```text
+title
+artist
+player state
+position
+duration
+volume
+```
+
+The module also provides playback controls.
 
 ---
 
-# 11. Audio
+# 16. Spotify Behavior
 
-The Audio module is located at:
+ThalesHUD was designed with Spotify as the primary media source.
 
-```text
-Audio\Audio.ini
-```
-
-It uses WebNowPlaying to receive media information.
-
-It can display:
-
-```text
-Track
-Artist
-Progress
-Position
-Duration
-Volume
-Playback State
-```
-
-It also provides controls for:
-
-```text
-Previous
-Play / Pause
-Next
-```
-
----
-
-# 12. WebNowPlaying
-
-WebNowPlaying must be installed and working before the Audio module can receive media information.
-
-If no media source is available, the module may remain without playback information.
-
-The exact integration depends on the player and how the media is being played.
-
----
-
-# 13. Spotify
-
-The current implementation contains additional logic in:
+The Audio module contains:
 
 ```text
 @Resources\Scripts\SpotifyPlayer.lua
 ```
 
-This script assists the Spotify-related behavior of the Audio module.
+which assists with Spotify-related behavior.
 
-After configuring WebNowPlaying:
+Because WebNowPlaying interacts with active media sessions, another media source may occasionally become visible.
 
-1. open Spotify;
-2. play a song;
-3. refresh `Audio.ini`;
-4. confirm track and artist;
-5. test Play/Pause;
-6. test Previous;
-7. test Next.
-
----
-
-# 14. Audio Device
-
-The audio device can be configured in:
-
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
-
-Use the device name recognized by Windows.
-
-Avoid hardcoding your personal device name inside `Audio.ini`.
-
-Machine-specific configuration should remain in:
+Examples:
 
 ```text
-Settings.inc
+YouTube
+Twitch
+browser media
+another player
 ```
+
+If that happens, pause or close the other media source and test again.
 
 ---
 
-# 15. Mission
+# 17. Mission Data
 
-Mission data is stored in:
+Mission content is stored separately from the visual module.
+
+The data file is:
 
 ```text
 @Resources\Data\Mission.inc
 ```
 
-Structure:
+This file contains the active mission and queued tasks.
+
+Example structure:
 
 ```ini
 [Variables]
 
-MissionName=SETUP THALESHUD
+MissionName=ACTIVE TASK
 
-Goal1=CUSTOMIZE SYSTEM
-Goal2=CONFIGURE WEATHER
-Goal3=CONFIGURE SPOTIFY
-Goal4=CHOOSE WALLPAPER
+Goal1=NEXT TASK
+Goal2=ANOTHER TASK
+Goal3=
+Goal4=
 Goal5=
 ```
 
-`MissionName` represents the active task.
+The visual skin is:
 
-`Goal1` through `Goal5` represent the queue.
+```text
+Mission\Mission.ini
+```
+
+Avoid editing `Mission.ini` when you only want to change task content.
 
 ---
 
-# 16. Completing the Active Mission
+# 18. Mission Editor
 
-Click the task displayed under:
+Clicking:
 
 ```text
-ACTIVE
+MISSION // 01
 ```
 
-The current mission is removed.
+opens the Mission data file for editing.
 
-The queue then moves forward automatically:
+The action uses:
+
+```text
+@Resources\Scripts\EditMission.ps1
+```
+
+The script opens:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+in Notepad.
+
+After editing:
+
+1. save the file;
+2. close Notepad.
+
+The Mission module will then use the updated data.
+
+---
+
+# 19. Completing the Active Mission
+
+The ACTIVE mission is interactive.
+
+Clicking the active task marks it as completed.
+
+The queue is automatically reorganized:
 
 ```text
 Goal1 → MissionName
@@ -406,88 +573,112 @@ Goal5 → Goal4
 empty → Goal5
 ```
 
-This allows the module to work as a small execution queue.
-
----
-
-# 17. Completing a Task Out of Order
-
-Items inside `GOALS` are also clickable.
-
-When clicking a specific queued task:
-
-1. only that task is removed;
-2. the tasks below move up;
-3. the ACTIVE mission remains unchanged.
-
----
-
-# 18. Editing Mission
-
-Click:
+This behavior is handled by:
 
 ```text
-MISSION // 01
+@Resources\Scripts\Mission.lua
 ```
-
-The script:
-
-```text
-@Resources\Scripts\EditMission.ps1
-```
-
-opens the data file in Notepad.
-
-After editing:
-
-1. save;
-2. close Notepad;
-3. the module is refreshed.
 
 ---
 
-# 19. Goals
+# 20. Completing a Queued Mission
 
-Longer-term goals are stored in:
+Queued missions are also interactive.
+
+If you click a task inside the queue, only that specific item is removed.
+
+Example:
+
+Before:
+
+```text
+ACTIVE
+Task A
+
+GOALS
+Task B
+Task C
+Task D
+Task E
+Task F
+```
+
+If `Task D` is completed:
+
+```text
+ACTIVE
+Task A
+
+GOALS
+Task B
+Task C
+Task E
+Task F
+```
+
+The active task does not change.
+
+The remaining items move upward automatically.
+
+---
+
+# 21. Editing Mission Manually
+
+You can also edit:
+
+```text
+@Resources\Data\Mission.inc
+```
+
+manually.
+
+Keep the following structure:
+
+```ini
+[Variables]
+
+MissionName=
+Goal1=
+Goal2=
+Goal3=
+Goal4=
+Goal5=
+```
+
+Do not remove:
+
+```ini
+[Variables]
+```
+
+Rainmeter requires this section to load the values correctly.
+
+---
+
+# 22. Goals Data
+
+Goals are stored in:
 
 ```text
 @Resources\Data\Goals.inc
 ```
 
-The current version uses:
+The current version organizes goals into two categories:
 
 ```text
 PERSONAL
 PROJECTS
 ```
 
-Example:
+The visual module is:
 
-```ini
-[Variables]
-
-Personal1=ADD YOUR PERSONAL GOAL
-Personal2=
-Personal3=
-Personal4=
-
-Project1=ADD YOUR PROJECT GOAL
-Project2=
-Project3=
-Project4=
+```text
+Goals\Goals.ini
 ```
 
 ---
 
-# 20. Completing Goals
-
-Click directly on a goal to remove it.
-
-The remaining items are automatically compacted so empty spaces are not left between goals.
-
----
-
-# 21. Editing Goals
+# 23. Goals Editor
 
 Click:
 
@@ -495,169 +686,441 @@ Click:
 GOALS // 01
 ```
 
-The script:
+to open the Goals data file.
+
+The action uses:
 
 ```text
 @Resources\Scripts\EditGoals.ps1
 ```
 
-opens the data file in Notepad.
+After editing:
 
-After saving and closing the editor, the module is refreshed.
+1. save the file;
+2. close Notepad.
 
 ---
 
-# 22. Clock
+# 24. Completing Goals
 
-The module is located at:
+Goals can be clicked directly.
+
+When a goal is completed, the remaining items in that category are reorganized automatically.
+
+This behavior is handled by:
+
+```text
+@Resources\Scripts\Goals.lua
+```
+
+The visual structure remains unchanged.
+
+---
+
+# 25. Editing Goals Manually
+
+You can manually edit:
+
+```text
+@Resources\Data\Goals.inc
+```
+
+Keep the expected variable structure intact.
+
+Do not remove the:
+
+```ini
+[Variables]
+```
+
+section.
+
+---
+
+# 26. Clock Module
+
+The Clock module does not require machine-specific configuration.
+
+It uses Windows system time.
+
+The skin is:
 
 ```text
 Clock\Clock.ini
 ```
 
-It uses the time and date provided by Windows.
-
-No external API is required.
+If the displayed time is incorrect, verify Windows date, time and timezone settings first.
 
 ---
 
-# 23. Celestial
+# 27. Celestial Module
 
-The module is located at:
+The Celestial module provides decorative astronomical information.
+
+The skin is:
 
 ```text
 Celestial\Celestial.ini
 ```
 
-It provides astronomical information in a compact presentation designed to match the rest of the HUD.
+Its purpose is primarily visual and thematic.
 
-Shared geographic settings should remain in `Settings.inc`.
+It does not require the same machine-specific configuration as Weather or System.
 
 ---
 
-# 24. Orbit
+# 28. Orbit Module
 
-The module is located at:
+The Orbit module provides the central orbital visualization.
+
+The skin is:
 
 ```text
 Orbit\Orbit.ini
 ```
 
-Its purpose is primarily visual.
-
-It complements the astronomical section without requiring additional user configuration in the default setup.
+It is primarily a visual component and does not require local configuration.
 
 ---
 
-# 25. Font
+# 29. Font
 
-The visual identity of ThalesHUD v1 uses:
+ThalesHUD uses:
 
 ```text
 Rajdhani
 ```
 
-Modules normally define:
+The skin files reference the font through variables such as:
 
 ```ini
 FontName=Rajdhani
 ```
 
-and later:
+and:
 
 ```ini
 FontFace=#FontName#
 ```
 
-Changing `FontName` allows another typeface to be tested.
+Install Rajdhani before troubleshooting layout differences.
 
-Keep in mind that changing fonts can affect element width, height and alignment.
+A fallback font may change:
 
----
-
-# 26. Visual Customization
-
-The `.ini` files can be customized to change:
-
-- colors;
-- transparency;
-- size;
-- typography;
-- spacing;
+- text width;
 - alignment;
-- position;
-- text.
-
-Before significantly modifying a module, keep a working copy or use Git to track your changes.
+- spacing;
+- module dimensions.
 
 ---
 
-# 27. Paths
+# 30. Display Resolution
 
-Avoid absolute paths such as:
+The reference layout was created for:
 
 ```text
-C:\Users\Name\...
+1920 × 1080
 ```
 
-Prefer Rainmeter resources, environment variables or relative paths.
+Other resolutions may require manual repositioning.
 
-ThalesHUD was structured this way so it can continue working regardless of the Windows username or whether Documents is redirected through OneDrive.
+Rainmeter skin positions are not universally identical between:
+
+- resolutions;
+- scaling levels;
+- monitor layouts.
+
+The modules themselves can still function normally.
 
 ---
 
-# 28. Private Configuration
+# 31. Windows Scaling
 
-Do not place the following in tracked source files:
+The reference environment uses standard Windows scaling.
 
-- passwords;
-- tokens;
-- private API keys;
-- personal paths;
-- unnecessary machine-specific information;
-- credentials.
+If your system uses:
 
-When a setting is specific to one computer, use:
+```text
+125%
+150%
+175%
+```
+
+or another value, some visual spacing may differ.
+
+If necessary, reposition the skins manually.
+
+---
+
+# 32. Wallpaper
+
+The reference wallpaper is stored in:
+
+```text
+assets\wallpapers
+```
+
+The original ThalesHUD wallpaper uses:
+
+```text
+1920 × 1080
+16:9
+```
+
+If your display uses another aspect ratio, Windows may crop the image.
+
+Choose the background fit option that works best for your display.
+
+---
+
+# 33. Taskbar Configuration
+
+Taskbar customization is not controlled by Rainmeter.
+
+It uses:
+
+```text
+Windhawk
+Windows 11 Taskbar Styler
+DockLike
+```
+
+Detailed configuration is documented separately:
+
+[TASKBAR.md](TASKBAR.md)
+
+---
+
+# 34. Local Configuration Philosophy
+
+ThalesHUD separates:
+
+```text
+reusable code
+```
+
+from:
+
+```text
+machine-specific configuration
+```
+
+Whenever possible, avoid placing personal or hardware-specific values directly inside:
+
+```text
+*.ini
+*.lua
+*.ps1
+```
+
+Prefer storing configurable values in:
+
+```text
+@Resources\Settings.inc
+```
+
+when appropriate.
+
+---
+
+# 35. Git and Settings.inc
+
+The project `.gitignore` contains:
+
+```gitignore
+@Resources/Settings.inc
+```
+
+This prevents local settings from being committed.
+
+You can verify this using:
+
+```powershell
+git check-ignore -v "@Resources/Settings.inc"
+```
+
+Expected output should reference:
+
+```text
+.gitignore
+```
+
+---
+
+# 36. Updating the Public Template
+
+If a future version introduces a new local configuration variable, update:
+
+```text
+@Resources\Settings.example.inc
+```
+
+Example:
+
+```ini
+NewSetting=YOUR VALUE
+```
+
+Then document the new variable here.
+
+Do not add your personal value to the public template.
+
+---
+
+# 37. Safe Configuration Workflow
+
+Recommended workflow:
+
+```text
+Settings.example.inc
+        ↓
+copy
+        ↓
+Settings.inc
+        ↓
+configure local values
+        ↓
+test
+        ↓
+keep Settings.inc outside Git
+```
+
+This keeps the repository reusable.
+
+---
+
+# 38. After Changing Configuration
+
+After modifying `Settings.inc`, refresh the affected skin.
+
+For example:
+
+```text
+Weather settings changed
+        ↓
+Refresh Weather.ini
+```
+
+or:
+
+```text
+HWiNFO indexes changed
+        ↓
+Refresh System.ini
+```
+
+You can also use:
+
+```text
+Rainmeter → Refresh all
+```
+
+---
+
+# 39. Backup
+
+The public repository is not a backup of:
 
 ```text
 Settings.inc
 ```
 
-This file is excluded through `.gitignore`.
+because that file is intentionally ignored.
+
+If you want to preserve your local settings across a Windows reinstall, create a private backup of:
+
+```text
+@Resources\Settings.inc
+```
+
+Do not publish that backup without reviewing its contents.
 
 ---
 
-# 29. Applying Changes
+# 40. Security
 
-After modifying `.ini` or `.inc` files:
+Before committing changes, check for:
 
-1. save the file;
-2. refresh the corresponding Rainmeter skin.
+- passwords;
+- tokens;
+- API keys;
+- private paths;
+- personal information;
+- machine-specific identifiers.
 
-Some interactive modules already trigger refreshes automatically.
+A useful command is:
+
+```powershell
+git diff --cached
+```
+
+Review what will be committed before pushing.
 
 ---
 
-# 30. Related Documentation
+# 41. Recommended Configuration Order
 
-Installation:
+For a new installation:
 
-[INSTALLATION.md](INSTALLATION.md)
+```text
+1. Install dependencies
+2. Install Rajdhani
+3. Create Settings.inc
+4. Configure location
+5. Configure audio device
+6. Configure HWiNFO
+7. Enable HWiNFO automatic startup
+8. Configure WebNowPlaying
+9. Load Rainmeter modules
+10. Configure Windhawk
+11. Apply wallpaper
+12. Position modules
+```
 
-Taskbar:
+---
 
-[TASKBAR.md](TASKBAR.md)
+# 42. Configuration Checklist
 
-Troubleshooting:
+Before considering the setup complete:
+
+```text
+[ ] Settings.inc created
+[ ] Location configured
+[ ] Coordinates configured
+[ ] Audio device configured
+[ ] HWiNFO indexes configured
+[ ] HWiNFO automatic startup enabled
+[ ] HWiNFO sensors working after Windows login
+[ ] WebNowPlaying working
+[ ] Mission editable
+[ ] Mission completion working
+[ ] Goals editable
+[ ] Goals completion working
+[ ] Weather working
+[ ] System metrics working
+[ ] Font installed
+[ ] Taskbar configured
+[ ] Wallpaper applied
+```
+
+---
+
+# 43. Troubleshooting
+
+If something does not work, see:
 
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 
-Main page:
+For installation:
 
-[README](../README.md)
+[INSTALLATION.md](INSTALLATION.md)
+
+For taskbar configuration:
+
+[TASKBAR.md](TASKBAR.md)
 
 ---
 
 ## ThalesHUD v1.0.0
 
-Portable, simple and reproducible configuration.
+Configuration complete.
