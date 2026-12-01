@@ -2,7 +2,7 @@
 
 🌐 Languages: [English](CONFIGURATION.md) | [Português](CONFIGURATION.pt-BR.md)
 
-This document explains how to configure **ThalesHUD v1.0.0** after installation.
+This document explains how to configure **ThalesHUD v1.1.0** after installation.
 
 The goal is to keep machine-specific settings separated from the main skin files so the project can be safely versioned, shared and restored.
 
@@ -1105,6 +1105,6 @@ For taskbar configuration:
 
 ---
 
-## ThalesHUD v1.0.0
+## ThalesHUD v1.1.0
 
 Configuration complete.

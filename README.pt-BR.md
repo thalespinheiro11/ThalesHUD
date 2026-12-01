@@ -531,7 +531,7 @@ Ao contribuir, procure manter os princípios principais do projeto:
 Versão atual:
 
 ```text
-ThalesHUD v1.0.0
+ThalesHUD v1.1.0
 ```
 
 ---

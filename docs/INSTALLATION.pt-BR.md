@@ -752,6 +752,6 @@ Voltar para a página principal:
 
 ---
 
-## ThalesHUD v1.0.0
+## ThalesHUD v1.1.0
 
 Minimalista. Funcional. Reproduzível.

@@ -701,6 +701,6 @@ Back to the main page:
 
 ---
 
-## ThalesHUD v1.0.0
+## ThalesHUD v1.1.0
 
 Minimal. Functional. Reproducible.
