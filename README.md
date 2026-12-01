@@ -468,7 +468,7 @@ docs/INSTALLATION.md
 Current release:
 
 ```text
-ThalesHUD v1.0.0
+ThalesHUD v1.1.0
 ```
 
 ---
