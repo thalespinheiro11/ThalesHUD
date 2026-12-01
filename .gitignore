@@ -1,5 +1,7 @@
 # Local user configuration
 @Resources/Settings.inc
+@Resources/Data/Mission.inc
+@Resources/Data/Goals.inc
 
 # Temporary / generated files
 @Resources/Data/*.reload

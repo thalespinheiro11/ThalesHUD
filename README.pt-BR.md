@@ -18,7 +18,7 @@ O objetivo principal é simples:
 
 ### Relógio
 
-Exibe hora e data em uma interface minimalista, permitindo remover essas informações da barra de tarefas padrão do Windows.
+Exibe hora e data em destaque no desktop, em uma interface minimalista. Desde a v1.1 o relógio do Windows também continua visível na barra de tarefas.
 
 ### Monitoramento do sistema
 
@@ -123,11 +123,11 @@ A barra de tarefas do Windows 11 é personalizada utilizando o Windhawk.
 O layout final possui:
 
 - dock flutuante para aplicativos;
-- área flutuante para controles do sistema;
+- bandeja do sistema logo ao lado do dock;
 - layout centralizado;
 - Wi-Fi;
 - volume;
-- relógio e data ocultos;
+- relógio e data;
 - indicador de idioma do teclado oculto;
 - elementos desnecessários da bandeja removidos;
 - indicadores compactos para aplicativos abertos;
@@ -183,8 +183,8 @@ ThalesHUD/
 │
 ├── @Resources/
 │   ├── Data/
-│   │   ├── Goals.inc
-│   │   └── Mission.inc
+│   │   ├── Goals.example.inc
+│   │   └── Mission.example.inc
 │   │
 │   ├── Scripts/
 │   │   ├── EditGoals.ps1
@@ -237,6 +237,11 @@ ThalesHUD/
 │   ├── TROUBLESHOOTING.md
 │   └── TROUBLESHOOTING.pt-BR.md
 │
+├── windhawk/
+│   ├── windows-11-taskbar-styler.reg
+│   ├── taskbar-tray-system-icon-tweaks.reg
+│   └── recuperacao-docklike-puro.reg
+│
 ├── .gitignore
 ├── README.md
 └── README.pt-BR.md
@@ -288,8 +293,6 @@ Latitude=0
 Longitude=0
 
 TemperatureUnit=celsius
-
-AudioDeviceName=YOUR AUDIO DEVICE
 
 HWiNFORAMIndex=0
 HWiNFOCPUUsageIndex=1
@@ -344,7 +347,7 @@ A configuração utilizada para transformar a barra de tarefas do Windows 11 em 
 docs/TASKBAR.pt-BR.md
 ```
 
-A personalização utiliza Windhawk e o mod **Windows 11 Taskbar Styler**, com um layout baseado no estilo DockLike.
+A personalização utiliza Windhawk com os mods **Windows 11 Taskbar Styler** (tema DockLike) e **Taskbar tray system icon tweaks**. As configurações dos dois estão exportadas em `windhawk/*.reg`.
 
 A bandeja do sistema fica posicionada ao lado do dock de aplicativos, mantendo Wi-Fi e volume facilmente acessíveis.
 

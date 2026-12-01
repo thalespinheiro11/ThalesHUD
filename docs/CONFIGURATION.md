@@ -90,12 +90,6 @@ Longitude=0
 TemperatureUnit=celsius
 
 ; ==================================================
-; AUDIO DEVICE
-; ==================================================
-
-AudioDeviceName=YOUR AUDIO DEVICE
-
-; ==================================================
 ; HWiNFO SENSOR INDEXES
 ; ==================================================
 
@@ -170,31 +164,11 @@ If you modify the Weather implementation to support another unit, update this va
 
 # 7. Audio Device
 
-The configuration file includes:
+ThalesHUD does not need an audio device name.
 
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
+System volume is controlled by the native Windows volume icon in the taskbar (see [TASKBAR.md](TASKBAR.md)). The Spotify module follows the Spotify player detected by WebNowPlaying.
 
-Replace the value with the exact device name shown by Windows.
-
-Example:
-
-```ini
-AudioDeviceName=MY HEADPHONES
-```
-
-This variable exists so audio-related configuration can remain outside the reusable skin files.
-
-Device names may differ between:
-
-- computers;
-- Bluetooth adapters;
-- drivers;
-- Windows installations;
-- device firmware.
-
-Avoid hardcoding a personal device name directly inside a public `.ini` file.
+Versions up to 1.0.0 had an `AudioDeviceName` variable in `Settings.inc`. It was never used and can be deleted from existing `Settings.inc` files.
 
 ---
 
@@ -499,6 +473,12 @@ The data file is:
 
 This file contains the active mission and queued tasks.
 
+It is personal data and is ignored by Git. On the first load, the Mission module creates it from:
+
+```text
+@Resources\Data\Mission.example.inc
+```
+
 Example structure:
 
 ```ini
@@ -662,6 +642,8 @@ Goals are stored in:
 ```text
 @Resources\Data\Goals.inc
 ```
+
+Like `Mission.inc`, it is ignored by Git and created on the first load from `Goals.example.inc`.
 
 The current version organizes goals into two categories:
 
@@ -929,9 +911,11 @@ The project `.gitignore` contains:
 
 ```gitignore
 @Resources/Settings.inc
+@Resources/Data/Mission.inc
+@Resources/Data/Goals.inc
 ```
 
-This prevents local settings from being committed.
+This prevents local settings, missions and goals from being committed. The repository only keeps the `*.example.inc` templates.
 
 You can verify this using:
 

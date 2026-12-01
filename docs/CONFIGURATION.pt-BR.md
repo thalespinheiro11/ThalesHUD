@@ -90,12 +90,6 @@ Longitude=0
 TemperatureUnit=celsius
 
 ; ==================================================
-; AUDIO DEVICE
-; ==================================================
-
-AudioDeviceName=YOUR AUDIO DEVICE
-
-; ==================================================
 ; HWiNFO SENSOR INDEXES
 ; ==================================================
 
@@ -170,31 +164,11 @@ Caso você modifique a implementação do Weather para suportar outra unidade, a
 
 # 7. Dispositivo de áudio
 
-O arquivo de configuração inclui:
+O ThalesHUD não precisa do nome de um dispositivo de áudio.
 
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
+O volume do sistema é controlado pelo ícone nativo de volume do Windows na barra de tarefas (veja [TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)). O módulo do Spotify segue o player do Spotify detectado pelo WebNowPlaying.
 
-Substitua o valor pelo nome exato do dispositivo exibido pelo Windows.
-
-Exemplo:
-
-```ini
-AudioDeviceName=MEU HEADSET
-```
-
-Essa variável existe para manter configurações relacionadas ao áudio fora dos arquivos reutilizáveis das skins.
-
-Os nomes dos dispositivos podem variar entre:
-
-- computadores;
-- adaptadores Bluetooth;
-- drivers;
-- instalações do Windows;
-- firmware do dispositivo.
-
-Evite inserir diretamente o nome de um dispositivo pessoal em um arquivo `.ini` público.
+Até a versão 1.0.0 havia uma variável `AudioDeviceName` no `Settings.inc`. Ela nunca foi usada e pode ser apagada de arquivos `Settings.inc` existentes.
 
 ---
 
@@ -499,6 +473,12 @@ O arquivo de dados é:
 
 Esse arquivo contém a missão ativa e as tarefas na fila.
 
+São dados pessoais e ficam fora do Git. Na primeira carga, o módulo Mission cria o arquivo a partir de:
+
+```text
+@Resources\Data\Mission.example.inc
+```
+
 Exemplo de estrutura:
 
 ```ini
@@ -662,6 +642,8 @@ Os Goals são armazenados em:
 ```text
 @Resources\Data\Goals.inc
 ```
+
+Assim como o `Mission.inc`, ele fica fora do Git e é criado na primeira carga a partir do `Goals.example.inc`.
 
 A versão atual organiza os objetivos em duas categorias:
 
@@ -925,9 +907,11 @@ O `.gitignore` do projeto contém:
 
 ```gitignore
 @Resources/Settings.inc
+@Resources/Data/Mission.inc
+@Resources/Data/Goals.inc
 ```
 
-Isso impede que configurações locais sejam adicionadas ao Git.
+Isso impede que configurações locais, missões e objetivos sejam adicionados ao Git. O repositório guarda só os modelos `*.example.inc`.
 
 Você pode confirmar com:
 

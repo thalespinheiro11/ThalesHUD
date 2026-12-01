@@ -23,17 +23,6 @@ Longitude=0
 TemperatureUnit=celsius
 
 ; ==================================================
-; AUDIO DEVICE
-; ==================================================
-;
-; Use the exact Bluetooth / audio device name
-; shown by Windows.
-;
-; ==================================================
-
-AudioDeviceName=YOUR AUDIO DEVICE
-
-; ==================================================
 ; HWiNFO SENSOR INDEXES
 ; ==================================================
 ;

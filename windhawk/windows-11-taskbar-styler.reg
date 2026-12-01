@@ -1,0 +1,29 @@
+Windows Registry Editor Version 5.00
+
+; ThalesHUD v1.1 - Windows 11 Taskbar Styler 1.11.x (testado no Windows 11 25H2).
+; O visual da v1.0 entra pelas constantes do proprio tema (fundo, margens,
+; distancia da bandeja) e por estilos que so mudam cor, borda e cantos.
+; Importe com o mod DESATIVADO e depois ative-o de novo.
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+"theme"="DockLike"
+"clickThroughTaskbar"=dword:00000001
+"xamlDiagnosticsHandling"="alert"
+"styleConstants[0]"="DockBackground=<SolidColorBrush Color=\"#CC111111\" />"
+"styleConstants[1]"="DockTopGap=1"
+"styleConstants[2]"="DockBottomGap=4"
+"styleConstants[3]"="TrayGap=6"
+"controlStyles[0].target"="Taskbar.TaskbarFrame > Grid#RootGrid > Taskbar.TaskbarBackground > Grid"
+"controlStyles[0].styles[0]"="CornerRadius=8"
+"controlStyles[0].styles[1]"="BorderThickness=1"
+"controlStyles[0].styles[2]"="BorderBrush=#40FFFFFF"
+"controlStyles[1].target"="Taskbar.TaskListLabeledButtonPanel@RunningIndicatorStates > Rectangle#RunningIndicator"
+"controlStyles[1].styles[0]"="Height=2"
+"controlStyles[1].styles[1]"="Width=6"
+"controlStyles[1].styles[2]"="Width@ActiveRunningIndicator=10"
+"controlStyles[1].styles[3]"="Fill=#BFFFFFFF"
+"controlStyles[1].styles[4]"="Fill@ActiveRunningIndicator=#FFFFFFFF"
+"controlStyles[1].styles[5]"="RadiusX=1"
+"controlStyles[1].styles[6]"="RadiusY=1"

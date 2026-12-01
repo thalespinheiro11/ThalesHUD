@@ -18,7 +18,7 @@ The main goal is simple:
 
 ### Clock
 
-Minimal clock and date display designed to replace the default Windows taskbar clock.
+Large minimal clock and date display for the desktop. Since v1.1 the Windows clock also stays visible in the taskbar.
 
 ### System Monitor
 
@@ -123,11 +123,11 @@ The Windows 11 taskbar is customized using Windhawk.
 The final layout uses:
 
 - floating application dock
-- floating system control area
+- system tray right next to the dock
 - centered layout
 - Wi-Fi
 - volume
-- hidden clock/date
+- clock and date
 - hidden keyboard language indicator
 - hidden unnecessary tray elements
 - compact running indicators
@@ -181,8 +181,8 @@ ThalesHUD/
 │
 ├── @Resources/
 │   ├── Data/
-│   │   ├── Goals.inc
-│   │   └── Mission.inc
+│   │   ├── Goals.example.inc
+│   │   └── Mission.example.inc
 │   │
 │   ├── Scripts/
 │   │   ├── EditGoals.ps1
@@ -230,6 +230,11 @@ ThalesHUD/
 │   ├── CONFIGURATION.md
 │   ├── TASKBAR.md
 │   └── TROUBLESHOOTING.md
+│
+├── windhawk/
+│   ├── windows-11-taskbar-styler.reg
+│   ├── taskbar-tray-system-icon-tweaks.reg
+│   └── recuperacao-docklike-puro.reg
 │
 ├── .gitignore
 └── README.md
@@ -279,8 +284,6 @@ Latitude=0
 Longitude=0
 
 TemperatureUnit=celsius
-
-AudioDeviceName=YOUR AUDIO DEVICE
 
 HWiNFORAMIndex=0
 HWiNFOCPUUsageIndex=1
@@ -333,7 +336,7 @@ The customized Windows 11 dock is documented separately:
 docs/TASKBAR.md
 ```
 
-The configuration uses Windhawk with the **Windows 11 Taskbar Styler** and a DockLike-based layout.
+The configuration uses Windhawk with the **Windows 11 Taskbar Styler** (DockLike theme) and **Taskbar tray system icon tweaks**. Both settings are exported in `windhawk/*.reg`.
 
 The system tray is grouped next to the application dock while keeping Wi-Fi and volume easily accessible.
 

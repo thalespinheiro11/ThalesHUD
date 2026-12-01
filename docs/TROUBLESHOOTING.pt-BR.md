@@ -574,24 +574,23 @@ Consulte:
 
 # 23. DockLike não está igual ao print
 
-Selecionar apenas:
-
-```text
-DockLike
-```
-
-não reproduz todos os refinamentos do ThalesHUD.
+Selecionar apenas `DockLike` não reproduz o visual do ThalesHUD.
 
 A configuração de referência utiliza:
 
 ```text
 Tema: DockLike
-Control Styles: 6
+Style Constants: 4
+Control Styles: 2
 ```
 
-Os seis Control Styles estão documentados em:
+O jeito mais fácil de aplicar é importar:
 
-[TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)
+```text
+windhawk\windows-11-taskbar-styler.reg
+```
+
+Detalhes em [TASKBAR.pt-BR.md](TASKBAR.pt-BR.md).
 
 ---
 
@@ -630,61 +629,28 @@ Corrija a configuração antes de habilitar o mod novamente.
 
 # 26. O dock não está centralizado
 
-Confirme que o tema selecionado é:
+Confirme que o tema selecionado é `DockLike`.
+
+O tema DockLike centraliza o dock sozinho. Não adicione estilos estruturais (`ColumnDefinitions`, `Grid.Column`, `Margin` ou `Width` em `Taskbar.TaskbarFrame`): no Taskbar Styler 1.11 ou mais novo eles escondem a bandeja do sistema.
+
+A distância entre o dock e a bandeja é controlada pela constante:
 
 ```text
-DockLike
-```
-
-Depois verifique os estilos estruturais.
-
-O primeiro Target deve ser:
-
-```text
-ScrollViewer > ScrollContentPresenter > Border > Grid
-```
-
-com:
-
-```text
-ColumnDefinitions:=<ColumnDefinitionCollection><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></ColumnDefinitionCollection>
-```
-
-Você também deve possuir:
-
-```text
-Taskbar.TaskbarFrame
-```
-
-com:
-
-```text
-Grid.Column=1
-```
-
-e:
-
-```text
-SystemTray.SystemTrayFrame
-```
-
-com:
-
-```text
-Grid.Column=1
+TrayGap=6
 ```
 
 ---
 
 # 27. Os containers não parecem flutuantes
 
-Confirme:
+Confirme as constantes:
 
 ```text
-Margin=0,1,0,4
+DockTopGap=1
+DockBottomGap=4
 ```
 
-A margem inferior de quatro pixels cria a separação visual entre os containers e a borda da tela.
+O espaço de quatro pixels embaixo cria a separação visual entre o dock e a borda da tela.
 
 ---
 
@@ -703,13 +669,13 @@ Evite branco totalmente opaco se quiser reproduzir a aparência original.
 
 # 29. O fundo do dock está muito escuro
 
-A configuração de referência utiliza:
+A configuração de referência usa a constante:
 
 ```text
-Background=#CC111111
+DockBackground=<SolidColorBrush Color="#CC111111" />
 ```
 
-Esse valor inclui transparência.
+O prefixo `CC` é a transparência. Diminua (por exemplo `99`) para um fundo mais claro.
 
 ---
 
@@ -735,13 +701,23 @@ RadiusY=1
 
 ---
 
-# 31. Relógio ou indicador de idioma continua aparecendo
+# 31. A bandeja do sistema sumiu (sem ^, Wi-Fi, volume e relógio)
 
-Esses elementos dependem de configurações adicionais do Windows/barra de tarefas e podem variar entre versões do Windows.
+No Windows 11 Taskbar Styler 1.11 ou mais novo, o tema DockLike coloca a bandeja dentro do frame da taskbar.
 
-Eles não afetam o funcionamento do ThalesHUD.
+Control Styles que mudam `Margin`, `Padding`, `Width`, `Background`, `Grid.Column` ou `ColumnDefinitions` do frame da taskbar ou da bandeja fazem a bandeja inteira sumir. A configuração da v1.0.0 tinha vários desses.
 
-Se continuarem visíveis, os módulos do Rainmeter continuarão funcionando normalmente.
+Para corrigir:
+
+1. desative o Windows 11 Taskbar Styler no Windhawk;
+2. importe `windhawk\windows-11-taskbar-styler.reg`;
+3. ative o mod de novo.
+
+Se a bandeja continuar sumida, importe `windhawk\recuperacao-docklike-puro.reg` do mesmo jeito.
+
+Para confirmar a causa, desative o mod: se a bandeja voltar, o problema está na configuração do Styler.
+
+O indicador de idioma é controlado pelo **Taskbar tray system icon tweaks** (`windhawk\taskbar-tray-system-icon-tweaks.reg`).
 
 ---
 

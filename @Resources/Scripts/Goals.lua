@@ -4,11 +4,27 @@
 -- ============================================================
 
 
+local DataFile =
+    dofile(SKIN:GetVariable('@') .. 'Scripts\\DataFile.lua')
+
+local MAX_GOALS = 4
+
+
+function Initialize()
+
+    DataFile.Ensure('Goals')
+
+end
+
+
 -- ============================================================
--- COMPLETE PERSONAL GOAL
+-- COMPLETE GOAL
+--
+-- Remove o item <index> da lista <prefix>1..4 e compacta o
+-- restante (ex.: Personal1..Personal4).
 -- ============================================================
 
-function CompletePersonal(index)
+local function CompleteGoal(prefix, index)
 
     index = tonumber(index)
 
@@ -16,18 +32,12 @@ function CompletePersonal(index)
         return
     end
 
-    local dataFile =
-        SKIN:GetVariable('@') ..
-        'Data\\Goals.inc'
-
     local goals = {}
 
-    for i = 1, 4 do
+    for i = 1, MAX_GOALS do
 
         local goal =
-            SKIN:GetVariable(
-                'Personal' .. i
-            )
+            SKIN:GetVariable(prefix .. i)
 
         if goal and goal ~= '' then
             table.insert(goals, goal)
@@ -41,16 +51,15 @@ function CompletePersonal(index)
 
     table.remove(goals, index)
 
-    for i = 1, 4 do
+    local dataFile = DataFile.Path('Goals')
 
-        local value =
-            goals[i] or ''
+    for i = 1, MAX_GOALS do
 
         SKIN:Bang(
             '!WriteKeyValue',
             'Variables',
-            'Personal' .. i,
-            value,
+            prefix .. i,
+            goals[i] or '',
             dataFile
         )
 
@@ -61,58 +70,15 @@ function CompletePersonal(index)
 end
 
 
--- ============================================================
--- COMPLETE PROJECT GOAL
--- ============================================================
+function CompletePersonal(index)
+
+    CompleteGoal('Personal', index)
+
+end
+
 
 function CompleteProject(index)
 
-    index = tonumber(index)
-
-    if not index then
-        return
-    end
-
-    local dataFile =
-        SKIN:GetVariable('@') ..
-        'Data\\Goals.inc'
-
-    local goals = {}
-
-    for i = 1, 4 do
-
-        local goal =
-            SKIN:GetVariable(
-                'Project' .. i
-            )
-
-        if goal and goal ~= '' then
-            table.insert(goals, goal)
-        end
-
-    end
-
-    if index < 1 or index > #goals then
-        return
-    end
-
-    table.remove(goals, index)
-
-    for i = 1, 4 do
-
-        local value =
-            goals[i] or ''
-
-        SKIN:Bang(
-            '!WriteKeyValue',
-            'Variables',
-            'Project' .. i,
-            value,
-            dataFile
-        )
-
-    end
-
-    SKIN:Bang('!Refresh')
+    CompleteGoal('Project', index)
 
 end
