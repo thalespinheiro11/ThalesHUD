@@ -422,29 +422,11 @@ TROUBLESHOOTING.pt-BR.md
 
 ---
 
-# 12. Configurar o dispositivo de áudio
+# 12. Áudio
 
-Abra:
+Não é preciso configurar dispositivo de áudio.
 
-```text
-@Resources\Settings.inc
-```
-
-Localize:
-
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
-
-Substitua pelo nome do dispositivo exibido pelo Windows.
-
-Exemplo:
-
-```ini
-AudioDeviceName=MEU HEADSET
-```
-
-Não coloque nomes pessoais de dispositivos diretamente nos arquivos `.ini` dos módulos.
+O volume do sistema fica na barra de tarefas nativa do Windows (veja [TASKBAR.pt-BR.md](TASKBAR.pt-BR.md)).
 
 ---
 
@@ -622,7 +604,7 @@ Esse documento explica como reproduzir:
 - container da bandeja do sistema;
 - Wi-Fi;
 - volume;
-- relógio/data ocultos;
+- relógio e data;
 - indicador de idioma oculto;
 - indicadores compactos de aplicativos em execução;
 - espaçamento;
@@ -709,7 +691,7 @@ Se as métricas do HWiNFO não aparecerem, mas começarem a funcionar após abri
 [ ] Taskbar Styler instalado
 [ ] Dock configurado
 [ ] Bandeja do sistema configurada
-[ ] Relógio do Windows oculto
+[ ] Relógio, Wi-Fi e volume do Windows visíveis na taskbar
 [ ] Indicador de idioma oculto
 [ ] Layout final organizado
 ```

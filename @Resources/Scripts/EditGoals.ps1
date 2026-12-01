@@ -1,6 +1,11 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$DataFile
+    [string]$DataFile,
+
+    # Passados pelo skin (#PROGRAMPATH# e #CURRENTCONFIG#), para nao
+    # depender do local de instalacao do Rainmeter nem do nome da pasta.
+    [string]$RainmeterExe = "$env:ProgramFiles\Rainmeter\Rainmeter.exe",
+    [string]$Config = "ThalesHUD\Goals"
 )
 
 # ============================================================
@@ -15,5 +20,5 @@ $process = Start-Process `
 $process.WaitForExit()
 
 Start-Process `
-    -FilePath "$env:ProgramFiles\Rainmeter\Rainmeter.exe" `
-    -ArgumentList '!Refresh "ThalesHUD\Goals"'
+    -FilePath $RainmeterExe `
+    -ArgumentList "!Refresh `"$Config`""

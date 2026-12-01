@@ -22,11 +22,19 @@
 -- GET DATA FILE
 -- ============================================================
 
+local DataFile =
+    dofile(SKIN:GetVariable('@') .. 'Scripts\\DataFile.lua')
+
 local function GetDataFile()
 
-    return
-        SKIN:GetVariable('@') ..
-        'Data\\Mission.inc'
+    return DataFile.Path('Mission')
+
+end
+
+
+function Initialize()
+
+    DataFile.Ensure('Mission')
 
 end
 

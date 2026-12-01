@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; ThalesHUD - recuperacao: tema DockLike puro, sem estilos personalizados.
+; Use se a barra ou a bandeja sumirem depois de uma atualizacao do Windows ou do mod.
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings]
+"theme"="DockLike"
+"clickThroughTaskbar"=dword:00000001
+"xamlDiagnosticsHandling"="alert"

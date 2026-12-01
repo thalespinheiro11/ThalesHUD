@@ -373,29 +373,11 @@ TROUBLESHOOTING.md
 
 ---
 
-# 12. Configure Audio Device
+# 12. Audio
 
-Open:
+No audio device configuration is required.
 
-```text
-@Resources\Settings.inc
-```
-
-Find:
-
-```ini
-AudioDeviceName=YOUR AUDIO DEVICE
-```
-
-Replace it with the device name shown by Windows.
-
-Example:
-
-```ini
-AudioDeviceName=MY HEADPHONES
-```
-
-Do not hardcode personal device names directly into module `.ini` files.
+System volume stays in the native Windows taskbar (see [TASKBAR.md](TASKBAR.md)).
 
 ---
 
@@ -570,10 +552,10 @@ That document explains how to reproduce:
 
 - floating dock;
 - application container;
-- system tray container;
+- system tray next to the dock;
 - Wi-Fi;
 - volume;
-- hidden clock/date;
+- clock and date;
 - hidden language indicator;
 - compact running indicators;
 - spacing;
@@ -658,7 +640,7 @@ If the HWiNFO metrics do not appear but start working after opening HWiNFO manua
 [ ] Taskbar Styler installed
 [ ] Dock configured
 [ ] Tray configured
-[ ] Windows clock hidden
+[ ] Windows clock, Wi-Fi and volume visible in the taskbar
 [ ] Keyboard language indicator hidden
 [ ] Final layout organized
 ```

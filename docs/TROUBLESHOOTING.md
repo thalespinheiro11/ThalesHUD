@@ -574,24 +574,23 @@ See:
 
 # 23. DockLike Does Not Match the Screenshot
 
-Selecting only:
-
-```text
-DockLike
-```
-
-does not reproduce all ThalesHUD refinements.
+Selecting only `DockLike` does not reproduce the ThalesHUD look.
 
 The reference configuration uses:
 
 ```text
 Theme: DockLike
-Control Styles: 6
+Style Constants: 4
+Control Styles: 2
 ```
 
-All six Control Styles are documented in:
+The easiest way to apply it is to import:
 
-[TASKBAR.md](TASKBAR.md)
+```text
+windhawk\windows-11-taskbar-styler.reg
+```
+
+Details in [TASKBAR.md](TASKBAR.md).
 
 ---
 
@@ -630,61 +629,28 @@ Correct the configuration before enabling the mod again.
 
 # 26. The Dock Is Not Centered
 
-Confirm that the selected theme is:
+Confirm that the selected theme is `DockLike`.
+
+The DockLike theme centers the dock by itself. Do not add structural styles (`ColumnDefinitions`, `Grid.Column`, `Margin` or `Width` on `Taskbar.TaskbarFrame`): with Taskbar Styler 1.11 or newer they hide the system tray.
+
+The distance between the dock and the tray is controlled by the style constant:
 
 ```text
-DockLike
-```
-
-Then check the structural styles.
-
-The first target should be:
-
-```text
-ScrollViewer > ScrollContentPresenter > Border > Grid
-```
-
-with:
-
-```text
-ColumnDefinitions:=<ColumnDefinitionCollection><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></ColumnDefinitionCollection>
-```
-
-You should also have:
-
-```text
-Taskbar.TaskbarFrame
-```
-
-with:
-
-```text
-Grid.Column=1
-```
-
-and:
-
-```text
-SystemTray.SystemTrayFrame
-```
-
-with:
-
-```text
-Grid.Column=1
+TrayGap=6
 ```
 
 ---
 
 # 27. The Containers Do Not Look Like They Are Floating
 
-Confirm:
+Confirm the style constants:
 
 ```text
-Margin=0,1,0,4
+DockTopGap=1
+DockBottomGap=4
 ```
 
-The four-pixel bottom margin creates the visual gap between the containers and the edge of the display.
+The four-pixel bottom gap creates the visual separation between the dock and the edge of the display.
 
 ---
 
@@ -703,13 +669,13 @@ Avoid fully opaque white if you want to reproduce the original appearance.
 
 # 29. The Dock Background Is Too Dark
 
-The reference configuration uses:
+The reference configuration uses the style constant:
 
 ```text
-Background=#CC111111
+DockBackground=<SolidColorBrush Color="#CC111111" />
 ```
 
-This value includes transparency.
+The `CC` prefix is the transparency. Lower it (for example `99`) for a lighter background.
 
 ---
 
@@ -735,13 +701,23 @@ RadiusY=1
 
 ---
 
-# 31. Clock or Language Indicator Is Still Visible
+# 31. The System Tray Disappeared (no ^, Wi-Fi, Volume or Clock)
 
-These elements depend on additional Windows/taskbar settings and may vary between Windows versions.
+With Windows 11 Taskbar Styler 1.11 or newer, the DockLike theme places the tray inside the taskbar frame.
 
-They do not affect ThalesHUD functionality.
+Control Styles that change `Margin`, `Padding`, `Width`, `Background`, `Grid.Column` or `ColumnDefinitions` of the taskbar frame or the tray make the whole tray disappear. The v1.0.0 configuration had several of those.
 
-If they remain visible, the Rainmeter modules will continue to work normally.
+Fix:
+
+1. disable Windows 11 Taskbar Styler in Windhawk;
+2. import `windhawk\windows-11-taskbar-styler.reg`;
+3. enable the mod again.
+
+If the tray is still missing, import `windhawk\recuperacao-docklike-puro.reg` the same way.
+
+To confirm the cause, disable the mod: if the tray comes back, the problem is the Styler configuration.
+
+The language indicator is controlled by **Taskbar tray system icon tweaks** (`windhawk\taskbar-tray-system-icon-tweaks.reg`).
 
 ---
 

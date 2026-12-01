@@ -1,0 +1,21 @@
+Windows Registry Editor Version 5.00
+
+; ThalesHUD v1.1 - Taskbar tray system icon tweaks 1.3.x.
+; Mantem Wi-Fi e volume; esconde bateria, microfone, localizacao, idioma e o sino.
+; Importe com o mod DESATIVADO e depois ative-o de novo.
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\taskbar-tray-system-icon-tweaks\Settings]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Windhawk\Engine\Mods\taskbar-tray-system-icon-tweaks\Settings]
+"hideVolumeIcon"=dword:00000000
+"hideNetworkIcon"=dword:00000000
+"hideBatteryIcon"=dword:00000001
+"grayscaleBatteryIcon"=dword:00000001
+"hideMicrophoneIcon"=dword:00000001
+"hideGeolocationIcon"=dword:00000001
+"hideStudioEffectsIcon"=dword:00000001
+"hideRecallIcon"=dword:00000001
+"hideLanguageBar"=dword:00000001
+"hideLanguageSupplementaryIcons"=dword:00000001
+"hideBellIcon"="always"
+"showDesktopButtonWidth"=dword:00000005
